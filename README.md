@@ -36,6 +36,8 @@ Below is a list of all tutorials available in this repository:
 ### [Visualizing LeRobot (SO-100) using Foxglove](foxglove_sdk/foxglove_so_100/README.md)
 - 📝 Use LeRobot API and Foxglove SDK to visualize SO-100 state in real-time
 - 🔗 [Related Blog Post](https://foxglove.dev/blog/visualizing-lerobot-so-100-using-foxglove)
+### [Streaming an Orbbec Gemini 305 depth camera to Foxglove](foxglove_sdk/orbbec_gemini_305/README.md)
+- 📝 Stream color, depth, stereo IR images, a point cloud and TF from an Orbbec Gemini 305 using the Foxglove SDK, live or recorded to MCAP
 ### [ROSCON Spain 2024 MCAP Tutorial](foxglove_sdk/rosconesp24_tutorial/README.md)
 - 📝 Convert battery percentage, coordinates, and velocities to MCAP
 

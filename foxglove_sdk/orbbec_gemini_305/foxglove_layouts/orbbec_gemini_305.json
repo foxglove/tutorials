@@ -1,0 +1,190 @@
+{
+  "configById": {
+    "3D!orbbec3d": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 2.5,
+        "phi": 70,
+        "thetaOffset": 180,
+        "targetOffset": [
+          1.0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 100
+      },
+      "followMode": "follow-pose",
+      "followTf": "camera_link",
+      "scene": {
+        "syncCamera": false,
+        "transforms": {
+          "editable": false,
+          "showLabel": true,
+          "enablePreloading": true,
+          "visible": true
+        },
+        "enableStats": false,
+        "meshUpAxis": "z_up"
+      },
+      "transforms": {},
+      "topics": {
+        "/camera/points": {
+          "visible": true,
+          "pointSize": 2,
+          "pointShape": "circle",
+          "decayTime": 0,
+          "colorMode": "gradient",
+          "colorField": "intensity",
+          "gradient": [
+            "#404040",
+            "#ffffff"
+          ],
+          "minValue": 0,
+          "maxValue": 255
+        },
+        "/camera/color/image": {
+          "visible": false
+        },
+        "/camera/color/calibration": {
+          "visible": false
+        },
+        "/camera/depth/image": {
+          "visible": false
+        },
+        "/camera/depth/calibration": {
+          "visible": false
+        },
+        "/camera/ir_left/image": {
+          "visible": false
+        },
+        "/camera/ir_left/calibration": {
+          "visible": false
+        },
+        "/camera/ir_right/image": {
+          "visible": false
+        },
+        "/camera/ir_right/calibration": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "7f1c0a52-3a9e-4c5d-9d1e-0b6a4f2c8e11",
+          "layerId": "foxglove.Grid",
+          "size": 4,
+          "divisions": 4,
+          "lineWidth": 1,
+          "color": "#248eff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      }
+    },
+    "Image!color": {
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "imageMode": {
+        "imageTopic": "/camera/color/image",
+        "calibrationTopic": "/camera/color/calibration"
+      }
+    },
+    "Image!depth": {
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "imageMode": {
+        "imageTopic": "/camera/depth/image",
+        "calibrationTopic": "/camera/depth/calibration",
+        "colorMode": "colormap",
+        "colorMap": "turbo",
+        "minValue": 200,
+        "maxValue": 3000
+      }
+    },
+    "Image!irleft": {
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "imageMode": {
+        "imageTopic": "/camera/ir_left/image",
+        "calibrationTopic": "/camera/ir_left/calibration"
+      }
+    },
+    "Image!irright": {
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "imageMode": {
+        "imageTopic": "/camera/ir_right/image",
+        "calibrationTopic": "/camera/ir_right/calibration"
+      }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "splitPercentage": 50,
+    "first": "3D!orbbec3d",
+    "second": {
+      "direction": "column",
+      "splitPercentage": 50,
+      "first": {
+        "direction": "row",
+        "first": "Image!color",
+        "second": "Image!depth"
+      },
+      "second": {
+        "direction": "row",
+        "first": "Image!irleft",
+        "second": "Image!irright"
+      }
+    }
+  }
+}
