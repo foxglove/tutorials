@@ -591,6 +591,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.cloud_step < 1:
         parser.error("--cloud-step must be at least 1")
+    if args.record and os.path.exists(args.record):
+        parser.error(f"{args.record} already exists; choose another --record path")
     return args
 
 

@@ -81,7 +81,7 @@ sudo .venv/bin/python orbbec_foxglove.py --record                # orbbec_gemini
 sudo .venv/bin/python orbbec_foxglove.py --record my_scan.mcap   # explicit file name
 ```
 
-Recordings are large: expect roughly 4 to 7 GB per minute at the default profiles with all streams enabled. The file is compressed with LZ4, which is cheap enough to keep up with the frame loop (the default zstd would stall it). Use `--no-ir` or `--no-cloud` to shrink it.
+Recordings are large: expect roughly 3 GB per minute at the default profiles with all streams enabled (a 4 minute test recording was 13.5 GiB). The file is compressed with LZ4, which is cheap enough to keep up with the frame loop (the default zstd would stall it). Use `--no-ir` or `--no-cloud` to shrink it.
 
 The file stores the camera name, serial number, firmware version and SDK versions as `device` metadata. When the script runs under `sudo`, the file is handed back to your user on exit.
 
