@@ -44,12 +44,15 @@ Avoid `sudo uv run ...`: it would leave root-owned files in `.venv`.
 
 ### Linux
 
-Install Orbbec's udev rules once so that the camera is accessible without root (the rules ship with the Python package), then unplug and replug the camera:
+Install [Orbbec's udev rules](https://github.com/orbbec/pyorbbecsdk/blob/v2-main/scripts/env_setup/99-obsensor-libusb.rules) once so the camera works without root, then unplug and replug the camera:
 
-```bash
-sudo sh "$(uv run python -c "import importlib.util as u; print(u.find_spec('pyorbbecsdk').submodule_search_locations[0])")/shared/install_udev_rules.sh"
+​```bash
+sudo curl -fsSL -o /etc/udev/rules.d/99-obsensor-libusb.rules \
+  https://raw.githubusercontent.com/orbbec/pyorbbecsdk/v2-main/scripts/env_setup/99-obsensor-libusb.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
 uv run orbbec_foxglove.py
-```
+​```
+
 
 ### Connecting from Foxglove
 

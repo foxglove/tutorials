@@ -3,13 +3,13 @@
     "3D!orbbec3d": {
       "cameraState": {
         "perspective": true,
-        "distance": 2.5,
-        "phi": 70,
-        "thetaOffset": 180,
+        "distance": 0.7299725608459023,
+        "phi": 84.33560703734376,
+        "thetaOffset": 73.76223771415314,
         "targetOffset": [
-          1.0,
-          0,
-          0
+          0.4389307342466235,
+          -0.018194620750817025,
+          0.07080767703362803
         ],
         "target": [
           0,
@@ -23,7 +23,7 @@
           1
         ],
         "fovy": 45,
-        "near": 0.01,
+        "near": 0.001,
         "far": 100
       },
       "followMode": "follow-pose",
@@ -46,7 +46,7 @@
           "pointSize": 2,
           "pointShape": "circle",
           "decayTime": 0,
-          "colorMode": "gradient",
+          "colorMode": "colormap",
           "colorField": "intensity",
           "gradient": [
             "#404040",
@@ -112,7 +112,9 @@
         "poseEstimateXDeviation": 0.5,
         "poseEstimateYDeviation": 0.5,
         "poseEstimateThetaDeviation": 0.26179939
-      }
+      },
+      "synchronize": false,
+      "imageMode": {}
     },
     "Image!color": {
       "followMode": "follow-pose",
@@ -123,7 +125,42 @@
       "imageMode": {
         "imageTopic": "/camera/color/image",
         "calibrationTopic": "/camera/color/calibration"
-      }
+      },
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false
     },
     "Image!depth": {
       "followMode": "follow-pose",
@@ -138,7 +175,42 @@
         "colorMap": "turbo",
         "minValue": 200,
         "maxValue": 3000
-      }
+      },
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false
     },
     "Image!irleft": {
       "followMode": "follow-pose",
@@ -149,7 +221,42 @@
       "imageMode": {
         "imageTopic": "/camera/ir_left/image",
         "calibrationTopic": "/camera/ir_left/calibration"
-      }
+      },
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false
     },
     "Image!irright": {
       "followMode": "follow-pose",
@@ -160,7 +267,42 @@
       "imageMode": {
         "imageTopic": "/camera/ir_right/image",
         "calibrationTopic": "/camera/ir_right/calibration"
-      }
+      },
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false
     }
   },
   "globalVariables": {},
