@@ -133,7 +133,7 @@ camera_link                      x forward, y left, z up
 
 Import `foxglove_layouts/orbbec_gemini_305.json` into Foxglove ([Layouts, Import from file](https://docs.foxglove.dev/docs/visualization/layouts#import-and-export)). It contains:
 
-* A 3D panel following `camera_link`, with the TF tree and `/camera/points` colored by intensity
+* A 3D panel following `camera_link`, with `/camera/points` colored by intensity. Transforms and the four image topics are hidden. When you turn on `/camera/depth/image`, it renders as a point cloud
 * Image panels for color, depth (turbo colormap, 0.2 to 3 m), left IR and right IR
 
 If you run with `--cloud-color rgb`, open the 3D panel settings, select the `/camera/points` topic and set **Color by** to **RGBA (separate fields)**.
