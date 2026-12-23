@@ -36,7 +36,7 @@ ENV DISPLAY=
 # package below: foxglove_bridge is a ~30s C++ compile, and keeping it ahead of the COPY
 # means editing this tutorial's launch/world/URDF files doesn't invalidate its build cache.
 WORKDIR /ros2_ws/src
-RUN git clone --depth 1 --branch ros-v3.5.0 --filter=blob:none --sparse \
+RUN git clone --depth 1 --branch ros-v3.7.1 --filter=blob:none --sparse \
       https://github.com/foxglove/foxglove-sdk.git /tmp/foxglove-sdk && \
     git -C /tmp/foxglove-sdk sparse-checkout set ros/src/foxglove_bridge && \
     cp -r /tmp/foxglove-sdk/ros/src/foxglove_bridge . && \
