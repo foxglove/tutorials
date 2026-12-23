@@ -72,20 +72,11 @@
             <height>480</height>
           </image>
           <!--
-            far_clip defaults to 1.2: far=10.0 (the original UR5e-scale tutorial's
-            value) was ~20x the wrist depth camera's actual working distance (it stays
-            within well under 1m of the box). Any camera ray that doesn't hit real
-            geometry reports a "background" return at exactly the far clip distance
-            (normal depth-camera behavior, not a bug), so a large far value turns into a
-            big, distracting wall of background points whenever the camera isn't pointed
-            square at the box. 1.2 keeps the whole scene comfortably in range while
-            keeping that background wall small and close whenever the camera does end up
-            aimed at open space (e.g. while jogging the arm around with the Teleop
-            panels). The room-overview static_camera passes a much larger far_clip
-            instead, since it's meant to see the whole room, not just the box up close;
-            without that override, anything past 1.2m renders as flat background color,
-            which is why its previous shared default made it look like it could only
-            see a small, oddly-curved patch of the scene rather than the room.
+            far_clip: a camera ray that doesn't hit any geometry reports a "background"
+            return at exactly the far clip distance (normal depth-camera behavior, not a
+            bug), so a large value turns into a distracting wall of background points
+            whenever the depth camera faces open space. Keep it just past what the camera
+            needs to see. Both cameras in this package override the default.
           -->
           <clip>
             <near>0.05</near>

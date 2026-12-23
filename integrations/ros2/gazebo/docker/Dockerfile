@@ -12,8 +12,7 @@ ENV ROS_DISTRO=jazzy
 # OpenGL implementation so the camera sensors can render with no GPU
 # passthrough -- the situation on Docker Desktop for macOS.
 #
-# foxglove_bridge is NOT installed from apt here (see below) -- the apt build
-# doesn't have Foxglove Remote Access compiled in.
+# foxglove_bridge is built from source below instead of installed from apt.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-${ROS_DISTRO}-ros-gz \
     ros-${ROS_DISTRO}-robot-state-publisher \
@@ -27,17 +26,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV LIBGL_ALWAYS_SOFTWARE=1
 ENV DISPLAY=
 
-# Build foxglove_bridge from source with Remote Access support instead of installing
-# ros-${ROS_DISTRO}-foxglove-bridge from apt: the apt package is built with
-# FOXGLOVE_BRIDGE_REMOTE_ACCESS=OFF, and Foxglove's own prebuilt Docker image with it ON
-# is linux/amd64-only, which would force emulation on Apple Silicon. Building from source
-# here instead gets a native arm64 build -- foxglove_bridge's CMakeLists.txt fetches a
-# prebuilt Foxglove SDK for both aarch64 and x86_64 Linux, so no cross-compilation or
-# emulation is involved. Remote Access needs glibc >= 2.35; ros:jazzy-ros-base is Ubuntu
-# 24.04 (glibc 2.39), so it's on by default, but -DFOXGLOVE_BRIDGE_REMOTE_ACCESS=ON is
-# passed explicitly below for clarity.
+# Build foxglove_bridge from source, pinned to a release, with Remote Access compiled in
+# (-DFOXGLOVE_BRIDGE_REMOTE_ACCESS=ON below). Foxglove's prebuilt Docker image is
+# linux/amd64-only, which would force emulation on Apple Silicon. Building here gets a
+# native arm64 build instead: foxglove_bridge's CMakeLists.txt fetches a prebuilt Foxglove
+# SDK for both aarch64 and x86_64 Linux, so no cross-compilation or emulation is involved.
 #
-# Done in its own layer, BEFORE `COPY . .` for this tutorial's own (frequently-edited)
+# Done in its own layer, BEFORE the COPY of this tutorial's own (frequently-edited)
 # package below: foxglove_bridge is a ~30s C++ compile, and keeping it ahead of the COPY
 # means editing this tutorial's launch/world/URDF files doesn't invalidate its build cache.
 WORKDIR /ros2_ws/src
@@ -64,8 +59,7 @@ RUN apt-get update && \
     colcon build --cmake-args -DFOXGLOVE_BRIDGE_REMOTE_ACCESS=ON -DBUILD_TESTING=OFF && \
     rm -rf /var/lib/apt/lists/*
 
-WORKDIR /ros2_ws/src/fg_gazebo_example
-COPY . .
+COPY fg_gazebo_example /ros2_ws/src/fg_gazebo_example
 
 WORKDIR /ros2_ws
 # apt-get update again: the previous layer's `rm -rf /var/lib/apt/lists/*` left nothing
@@ -73,8 +67,8 @@ WORKDIR /ros2_ws
 #
 # --from-paths is still the whole `src` tree (not just fg_gazebo_example): fg_gazebo_example
 # exec_depends on foxglove_bridge, and rosdep only recognizes that as satisfied by the
-# workspace-local package (rather than trying to apt-get the plain, non-remote-access
-# ros-${ROS_DISTRO}-foxglove-bridge package right on top of it) if foxglove_bridge's
+# workspace-local package (rather than trying to apt-get
+# ros-${ROS_DISTRO}-foxglove-bridge right on top of it) if foxglove_bridge's
 # source is also within --from-paths.
 #
 # --skip-keys excludes joint_state_publisher_gui/rviz2, fg_gazebo_example's GUI-only

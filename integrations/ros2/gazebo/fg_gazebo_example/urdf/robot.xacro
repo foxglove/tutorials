@@ -158,15 +158,11 @@
   </link>
 
   <!--
-    Wrist-mounted RGB-D camera, replaces the ROS1 tutorial's robot-mounted Kinect.
+    Wrist-mounted RGB-D camera.
     Offset well past the wrist_link sphere's 0.04 radius so it reads as a distinct
     part sticking out of the wrist, not a lump merged into the joint.
 
-    far_clip=8.0: at the rest pose the box fills much of the frame from only ~0.26m
-    away, and everything past the clip distance in the rest of the frame is flat
-    background void. With a too-short clip (1.2, then 3.0) that read as a hard cutoff:
-    "a little circle" close-up, then a shelf fading to grey mid-shelf, rather than a
-    normal view. This arm lives in a ~20x20m warehouse (see worlds/foxglove_demo.sdf),
+    far_clip=8.0: everything past the clip distance is flat background. This arm lives in a ~20x20m warehouse (see worlds/foxglove_demo.sdf),
     where even "nearby" shelving/racks can be several meters off depending on which
     way the wrist is pointed, so 8.0 is needed to keep them from being clipped; a much
     larger value would start adding a distracting far wall of background points to the
@@ -177,10 +173,9 @@
   </xacro:fg_camera>
 
   <!--
-    Gazebo Sim (Harmonic) has no built-in ROS1-style "gazebo_ros_control".
     Each revolute joint gets its own JointPositionController system plugin so it can
     be commanded directly over a gz-transport topic, without pulling in ros2_control.
-    See: https://gazebosim.org/api/sim/9/jointcontrollers.html
+    See: https://gazebosim.org/api/sim/8/jointcontrollers.html
   -->
   <xacro:macro name="fg_joint_position_controller" params="joint_name">
     <gazebo>

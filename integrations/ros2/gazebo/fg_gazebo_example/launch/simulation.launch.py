@@ -26,7 +26,7 @@ def generate_launch_description():
     static_camera_xacro = os.path.join(pkg_share, "urdf", "static_camera.urdf.xacro")
     foxglove_box_urdf = os.path.join(pkg_share, "urdf", "foxglove_box.urdf")
     room_urdf = os.path.join(pkg_share, "urdf", "room.urdf")
-    bridge_config = os.path.join(pkg_share, "bridge", "gazebo_bridge.yaml")
+    bridge_config = os.path.join(pkg_share, "config", "gazebo_bridge.yaml")
 
     # The arm, the Foxglove box, and the static camera all sit at this height above the
     # floor instead of directly on it -- see "arm_table" in worlds/foxglove_demo.sdf
@@ -160,7 +160,7 @@ def generate_launch_description():
     #
     # Box stays near the +X side of the table while the arm sits further back
     # (arm_x=0.75 in robot.xacro). z = half the 0.04m cube so it sits flat on the
-    # table top; yaw is the previous -1.56 plus +90 deg about Z.
+    # table top.
     box_tf = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
@@ -183,26 +183,11 @@ def generate_launch_description():
     # south wall, toward target (1.0, -3.5, 0.6) -- straight at the arm/table -- via
     # yaw=atan2(dy,dx), pitch=atan2(-dz,hypot(dx,dy)), roll=0.
     #
-    # Two earlier vantage points didn't work: a distant north-west corner shot aimed
-    # generally at the floor showed the arm/table only as a barely-recognizable speck
-    # next to the much larger shelving/poles; a closer north-side shot aimed straight
-    # at the table ran the sightline straight through the tall yellow safety-fence
-    # posts (see the "pole1/2/3" collisions in models/workcell/model.sdf, at y=-2.39,
-    # directly between that camera position and the table at y=-3.5), blocking it.
-    # Approaching from the south instead has a clear, unobstructed sightline. Verified
-    # this all lines up (position, forward direction, and that "up" isn't flipped) by
-    # actually grabbing a frame from /static_camera/image and inspecting it, not just
-    # by the math -- see the note in the PR/commit message, or ask for the frame again
-    # if this ever needs re-tuning.
-    #
-    # The workcell model's north/east side has no wall at all (compare the wall1/
-    # wall2/wall3 collisions in model.sdf -- there's no wall4); a camera aimed out
-    # that way sees this world's <scene><background> color, a flat grey/blue, which
-    # looks like a wall whose texture failed to load but is really just open space
-    # where the reused model genuinely has no wall. roll should almost always be 0 for
-    # a camera that isn't meant to be canted sideways (a previous roll=pi here flipped
-    # the camera's local "up" axis to point down in world Z, which reads as an
-    # upside-down image).
+    # The camera looks from the south because that sightline is clear: from the north,
+    # the yellow safety-fence posts (the "pole1/2/3" collisions in
+    # models/workcell/model.sdf, at y=-2.39) stand between it and the table at y=-3.5.
+    # The workcell model also has no wall on its north/east side, so a camera aimed that
+    # way sees the world's flat <scene><background> color.
     #
     # child-frame-id is "static_camera_base", NOT "static_camera/static_camera_base":
     # the static_camera_state_publisher node above is namespaced under "static_camera",
@@ -293,10 +278,10 @@ def generate_launch_description():
     )
 
     # Converts Twist "jog" commands (e.g. from Foxglove's Teleop panel) into cmd_pos
-    # targets for the arm's joints. See scripts/teleop_arm_bridge.py.
+    # targets for the arm's joints. See fg_gazebo_example/teleop_arm_bridge.py.
     teleop_arm_bridge = Node(
         package="fg_gazebo_example",
-        executable="teleop_arm_bridge.py",
+        executable="teleop_arm_bridge",
         output="screen",
     )
 

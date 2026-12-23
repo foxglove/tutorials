@@ -39,7 +39,7 @@
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
 
-# Wrist-mounted RGB-D camera (replaces the ROS1 tutorial's Kinect)
+# Wrist-mounted RGB-D camera
 - ros_topic_name: "/wrist_camera/image"
   gz_topic_name: "/wrist_camera/image"
   ros_type_name: "sensor_msgs/msg/Image"

@@ -1,9 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Scale/mass/inertia here are ~0.4x the ROS1 tutorial's original values: that version
-  was sized for a full-size UR5e workspace, and this tutorial's arm (see robot.xacro)
-  is a much smaller desktop-scale arm, so the box needed to shrink to match; otherwise
-  it renders as a huge slab relative to the arm.
+  Sized to match this tutorial's small desktop-scale arm (see robot.xacro).
 
   Visual is meshes/foxglove_box.dae (white body, Foxglove lockup on all four long faces)
   with URDF scale 0.02 on a Y-stretched unit cube => ~0.04 x 0.17 x 0.04 m.

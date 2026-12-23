@@ -34,8 +34,7 @@
     </light>
 
     <!-- Factory-scale fill lights: the workcell building below is roughly 20x20m with
-         a ~7m ceiling, much bigger than this tutorial's original small room, so these
-         sit higher up and fall off over a much longer range than a room light would. -->
+         a ~7m ceiling, so these sit high up and fall off over a long range. -->
     <light type="point" name="factory_light_1">
       <cast_shadows>false</cast_shadows>
       <pose>0 -3 6 0 0 0</pose>
@@ -63,12 +62,8 @@
       "Workcell": a warehouse building shell (walls, roof-support poles, storage
       racks, pallets, a conveyor line, a control panel), reused from
       github.com/wh200720041/warehouse_simulation_toolkit (models/workcell), BSD-3
-      licensed; see models/workcell/LICENSE. Built for Gazebo Classic originally, but
-      it's just static mesh geometry plus box collisions, no plugins, so it loads in
-      Gazebo Sim/Harmonic unchanged via GZ_SIM_RESOURCE_PATH (see
-      simulation.launch.py). The toolkit's AGV robot, actors, and workcell_bin prop
-      model weren't pulled in: this tutorial's arm replaces the AGV, and the actors
-      use a Gazebo-Classic-only collision plugin that doesn't exist in Gazebo Sim.
+      licensed; see models/workcell/LICENSE. It's static mesh geometry plus box
+      collisions, found via GZ_SIM_RESOURCE_PATH (see simulation.launch.py).
     -->
     <include>
       <uri>model://workcell</uri>

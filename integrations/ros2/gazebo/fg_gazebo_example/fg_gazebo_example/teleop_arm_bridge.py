@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Converts Twist "jog" commands (e.g. from Foxglove's Teleop panel) into
 joint-angle targets for the arm's JointPositionController cmd_pos topics.
 
@@ -13,7 +12,7 @@ out and its velocity is treated as zero after STALE_TIMEOUT_SEC.
                                   linear.y -> shoulder_pan_joint
   /foxglove_arm/teleop/wrist     linear.x -> wrist_tilt_joint
 
-Don't run this alongside move_viewpoints.py or manual `ros2 topic pub` to the
+Don't run this alongside move_viewpoints or manual `ros2 topic pub` to the
 same cmd_pos topics -- they'll fight over the same joints.
 """
 import rclpy

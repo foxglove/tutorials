@@ -1,9 +1,7 @@
-#!/usr/bin/env python3
 """Continuously sweeps the arm through a handful of joint-angle viewpoints.
 
-Replaces the ROS1 tutorial's MoveIt-based move_viewpoints.py: instead of planning
-motions with MoveIt, joint angles (radians) are published directly to each joint's
-JointPositionController command topic (see urdf/robot.xacro and bridge/gazebo_bridge.yaml).
+Joint angles (radians) are published directly to each joint's JointPositionController
+command topic (see urdf/robot.xacro and config/gazebo_bridge.yaml).
 """
 import time
 
