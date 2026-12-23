@@ -16,6 +16,7 @@ Don't run this alongside move_viewpoints or manual `ros2 topic pub` to the
 same cmd_pos topics -- they'll fight over the same joints.
 """
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Float64
@@ -96,11 +97,11 @@ def main():
     node = TeleopArmBridge()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

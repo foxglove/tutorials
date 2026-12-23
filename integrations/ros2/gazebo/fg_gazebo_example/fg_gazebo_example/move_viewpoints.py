@@ -6,6 +6,7 @@ command topic (see urdf/robot.xacro and config/gazebo_bridge.yaml).
 import time
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import Float64
 
@@ -31,7 +32,7 @@ HOLD_SECONDS = 4.0
 class MoveViewpoints(Node):
     def __init__(self):
         super().__init__("move_viewpoints")
-        self._publishers = {
+        self._cmd_pubs = {
             joint_name: self.create_publisher(
                 Float64, f"/foxglove_arm/{joint_name}/cmd_pos", 10
             )
@@ -42,7 +43,7 @@ class MoveViewpoints(Node):
         for joint_name, angle in zip(JOINT_NAMES, target_state):
             msg = Float64()
             msg.data = float(angle)
-            self._publishers[joint_name].publish(msg)
+            self._cmd_pubs[joint_name].publish(msg)
 
 
 def main():
@@ -57,11 +58,11 @@ def main():
                 deadline = time.monotonic() + HOLD_SECONDS
                 while time.monotonic() < deadline and rclpy.ok():
                     rclpy.spin_once(node, timeout_sec=0.1)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

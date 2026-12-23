@@ -157,7 +157,7 @@ The local `ws://localhost:8765` connection keeps working whether or not remote a
 - **`/joint_states` is empty, or `/foxglove_arm/<joint>/cmd_pos` doesn't move the arm:** Gazebo Sim's model/world
   topic-scoping determines the exact gz-transport topic names for the `JointPositionController` and
   `JointStatePublisher` plugins in `fg_gazebo_example/urdf/robot.xacro`. Run `gz topic -l` inside the container while the sim is
-  running (`docker compose exec gazebo gz topic -l`) and update `fg_gazebo_example/config/gazebo_bridge.yaml` if the names differ
+  running (`docker compose exec gazebo /entrypoint.sh gz topic -l`) and update `fg_gazebo_example/config/gazebo_bridge.yaml` if the names differ
   from what's there.
 - **`/wrist_camera/points` looks rotated relative to the wrist images:** Gazebo publishes the point cloud in the camera's
   body frame (+X forward), so `gazebo_bridge.yaml` stamps it with `wrist_camera_link`. The wrist images and camera info
