@@ -101,7 +101,10 @@ tilt, left/right = shoulder pan) and "Wrist" (up/down = wrist tilt). Holding a b
 limits, and stops when you release the button. The node is needed because the Teleop panel publishes Twist messages,
 while each joint expects an absolute `std_msgs/Float64` angle.
 
-**2. Sweep through a few preset viewpoints**:
+At the rest pose the box sits just below the wrist camera's view. Hold up on the "Wrist" panel for about half a second
+to bring it into frame.
+
+**2. Sweep through a few preset viewpoints** that keep the box in the wrist camera's view:
 
 ```sh
 ros2 run fg_gazebo_example move_viewpoints

@@ -162,11 +162,11 @@
     Offset well past the wrist_link sphere's 0.04 radius so it reads as a distinct
     part sticking out of the wrist, not a lump merged into the joint.
 
-    far_clip=8.0: everything past the clip distance is flat background. This arm lives in a ~20x20m warehouse (see worlds/foxglove_demo.sdf),
-    where even "nearby" shelving/racks can be several meters off depending on which
-    way the wrist is pointed, so 8.0 is needed to keep them from being clipped; a much
-    larger value would start adding a distracting far wall of background points to the
-    point cloud whenever the camera faces open floor.
+    far_clip=8.0: everything past the clip distance is flat background. This arm lives in
+    a ~20x20m warehouse (see worlds/foxglove_demo.sdf), where even "nearby" shelving can
+    be several meters off, so 8.0 keeps it from being clipped. A much larger value would
+    add a distracting far wall of background points to the point cloud whenever the
+    camera faces open floor.
   -->
   <xacro:fg_camera name="wrist_camera" camera_type="rgbd_camera" parent="wrist_link" far_clip="8.0">
     <origin xyz="0.09 0 0" rpy="0 0 0" />

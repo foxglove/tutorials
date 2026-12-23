@@ -1,4 +1,4 @@
-"""Continuously sweeps the arm through a handful of joint-angle viewpoints.
+"""Continuously sweeps the arm through a handful of viewpoints around the Foxglove box.
 
 Joint angles (radians) are published directly to each joint's JointPositionController
 command topic (see urdf/robot.xacro and config/gazebo_bridge.yaml).
@@ -15,13 +15,14 @@ JOINT_NAMES = [
     "wrist_tilt_joint",
 ]
 
-# A handful of joint-angle viewpoints (radians), one triple per joint above.
+# A handful of joint-angle viewpoints (radians), one triple per joint above. Each keeps
+# the Foxglove box inside the wrist camera's view, from different sides and distances.
 TARGET_JOINT_STATES = [
-    [0.6, -0.3, 0.4],
-    [-0.8, -0.5, 0.2],
-    [0.0, -0.9, 0.8],
-    [1.2, -0.2, -0.4],
-    [-1.2, -0.4, 0.6],
+    [0.0, 0.5, -0.15],
+    [0.3, -0.1, 0.55],
+    [-0.15, -0.1, 0.55],
+    [0.0, -0.6, 0.9],
+    [0.25, -0.8, 1.1],
 ]
 
 HOLD_SECONDS = 4.0
