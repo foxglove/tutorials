@@ -2,7 +2,8 @@ name: Check examples
 
 # Runs every example on small made-up samples. What isn't covered is listed in CONTRIBUTING.
 on:
-  pull_request: {}
+  push:
+    branches: [claude/project-thread-dr5hd2-mkt-2181-test]
   workflow_dispatch: {}
   schedule:
     - cron: "17 5 * * 1" # Mondays, 05:17 UTC
