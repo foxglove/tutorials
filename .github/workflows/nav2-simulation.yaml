@@ -1,0 +1,35 @@
+name: Nav2 simulation (temporary)
+on:
+  push:
+    branches: [claude/project-thread-jqxy4q-mkt-2184-test]
+permissions:
+  contents: read
+jobs:
+  sim:
+    name: ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: ros:${{ matrix.distro }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy, kilted, lyrical]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri python3-yaml \
+            $(printf "ros-${{ matrix.distro }}-%s " navigation2 nav2-bringup turtlebot3-gazebo slam-toolbox)
+      - shell: bash
+        env:
+          TURTLEBOT3_MODEL: burger
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          source /opt/ros/${{ matrix.distro }}/setup.bash
+          xvfb-run -a python3 .utils/drive.py integrations/ros2/nav2/nav2_params_jazzy.yaml /tmp/out
+      - if: always()
+        run: tail -n 60 /tmp/out/*.log || true
