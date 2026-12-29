@@ -56,21 +56,6 @@ def test_1x_eve():
     assert cv2.imdecode(jpeg, cv2.IMREAD_COLOR).shape == (256, 256, 3)
 
 
-@example("datasets/1x_eve")
-def test_1x_eve_robot(start):
-    """The README's command that loads the robot"""
-    publisher = start(
-        "ros2",
-        "run",
-        "robot_state_publisher",
-        "robot_state_publisher",
-        "models/eve_r3.urdf",
-        cwd=copy_example("datasets/1x_eve"),
-    )
-    run("timeout", "60", "ros2", "topic", "echo", "--once", "--qos-durability", "transient_local", "/robot_description")
-    assert publisher.process.poll() is None, publisher.output
-
-
 @pytest.fixture(scope="module")
 def nasa():
     """Runs the first steps of the README: .mat to CSV with Octave, on the file in the repository."""

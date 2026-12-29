@@ -71,6 +71,7 @@ def start():
     yield start_command
     for command in reversed(running):
         command.stop()
+        print(f"--- output of `{command.name}`:\n{command.output[-6000:]}")  # pytest only shows it after a failure
 
 
 def wait_until(condition, what, timeout=60):
@@ -81,6 +82,20 @@ def wait_until(condition, what, timeout=60):
             pytest.fail(f"Waited {timeout} s for {what}", False)
         time.sleep(0.1)
     return result
+
+
+def run_until_it_works(*command, timeout=60):
+    """Repeats a `ros2` command that needs a node which may not have been discovered yet."""
+    arguments = [str(part) for part in command]
+    options = {"stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "encoding": "utf-8"}
+    results = []
+
+    def works():
+        results.append(subprocess.run(arguments, **options))
+        return results[-1].returncode == 0
+
+    wait_until(works, f"`{' '.join(arguments)}` to work", timeout)
+    return results[-1].stdout
 
 
 def run(*command, **options):

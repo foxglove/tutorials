@@ -10,15 +10,16 @@ from pathlib import Path
 import pytest
 import rclpy
 from builtin_interfaces.msg import Time as TimeMessage
-from conftest import example, run, wait_until
+from conftest import example, run_until_it_works, wait_until
 from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import PoseStamped, Twist
 from lifecycle_msgs.srv import ChangeState
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Int16, String
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from common import ROOT
+from common import ROOT, copy_example
 
 ROS2 = ROOT / "integrations/ros2"
 CONFIGURE, ACTIVATE, DEACTIVATE, SHUTDOWN = 1, 3, 4, 6  # lifecycle_msgs/msg/Transition
@@ -134,20 +135,22 @@ def test_params(workspace, ros2):
             "run", "params_pkg", "robot_node", "--ros-args", "--params-file", params, package="params_pkg"
         )
         robot_node.wait_for(f"Hi! I'm '{robot}'", f"My max speed is {speed}", r"3\) ")
-        run("ros2", "param", "set", "/robot_node", "max_speed", "2.5")
+        run_until_it_works("ros2", "param", "set", "/robot_node", "max_speed", "2.5")
         robot_node.wait_for("My NEW max speed is 2.5")
         robot_node.stop()
 
 
 @example("integrations/ros2/launch")
-def test_launch(ros2, foxglove_app):
+def test_launch(ros2, node, foxglove_app):
     launch = ros2("launch", "launch_pkg", "launch_example.launch.py", package="launch_pkg")
     # Launch sends the output of these nodes to its log files, so ask the running nodes instead.
     expected = {"/sense_think_act/compute_node", "/sense_think_act/sensor_node", "/sense_think_act/motor_node"}
     expected |= {"/core/robot_node", "/foxglove_bridge"}
-    wait_until(lambda: expected <= set(run("ros2", "node", "list").split()), f"the nodes {expected}")
-    assert "RobotA" in run("ros2", "param", "get", "/core/robot_node", "robot_name")
-    run("timeout", "60", "ros2", "topic", "echo", "--once", "/sense_think_act/cmd_vel")
+    wait_until(lambda: expected <= set(run_until_it_works("ros2", "node", "list").split()), f"the nodes {expected}")
+    assert "RobotA" in run_until_it_works("ros2", "param", "get", "/core/robot_node", "robot_name")
+    speeds = []
+    node.create_subscription(Twist, "/sense_think_act/cmd_vel", speeds.append, 10)
+    spin_until(node, lambda: speeds, "a speed from compute_node")
     wait_until(lambda: port_is_open(8765), "Foxglove Bridge on port 8765")
     assert "process has died" not in launch.output, launch.output
 
@@ -278,6 +281,7 @@ def test_pose_republisher(ros2, node):
 
 
 @example("integrations/ros2/nav2")
+@pytest.mark.skipif(os.environ["ROS_DISTRO"] != "humble", reason="nav2_params.yaml is for ROS 2 Humble")
 @pytest.mark.parametrize(
     "package, server",
     [
@@ -329,3 +333,15 @@ def test_euroc_slam(ros2, node):
     spin_until(node, lambda: buffer.can_transform("base_link", "firefly_rotor_0", now), "the drone's frames on /tf")
     time.sleep(5)
     assert "process has died" not in launch.output, launch.output
+
+
+@example("datasets/1x_eve")
+def test_1x_eve_robot(start, node):
+    """The README's command that loads the robot"""
+    command = "ros2 run robot_state_publisher robot_state_publisher models/eve_r3.urdf".split()
+    publisher = start(*command, cwd=copy_example("datasets/1x_eve"))
+    robots = []
+    latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+    node.create_subscription(String, "/robot_description", robots.append, latched)
+    spin_until(node, lambda: robots, "the robot on /robot_description")
+    assert publisher.process.poll() is None, publisher.output
