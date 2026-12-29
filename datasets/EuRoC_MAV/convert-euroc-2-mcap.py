@@ -85,8 +85,8 @@ def read_imu(imu_data_path: str, imu_channel: Channel, imu_yaml_path: str) -> No
 
     # Get the noise and bias parameters, see https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model for more details
     sample_sqr_dt = np.sqrt(1.0 / float(imu_yaml["rate_hz"]))
-    sigma_gd = imu_yaml["gyroscope_noise_density"] * sample_sqr_dt
-    sigma_ad = imu_yaml["accelerometer_noise_density"] * sample_sqr_dt
+    sigma_gd = imu_yaml["gyroscope_noise_density"] / sample_sqr_dt
+    sigma_ad = imu_yaml["accelerometer_noise_density"] / sample_sqr_dt
 
     # Calculate the covariance matrices
     orientation_cov = np.zeros((3, 3), dtype=np.float64)

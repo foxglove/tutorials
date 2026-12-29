@@ -11,7 +11,7 @@ This tutorial shows how to convert the EuRoC MAV dataset into an MCAP file for v
 ![SLAM_gif](media/MH01_Final_gif_cut.gif)
 
 ## Run this tutorial locally:
-1. Download one of the EuRoC environments from [ETH Zurich](https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets) in ASL format. The Machine Hall 01 set is visualized in the tutorial.
+1. Download one of the EuRoC environments from [ETH Zurich](https://projects.asl.ethz.ch/datasets/euroc-mav/) in ASL format. The Machine Hall 01 set is visualized in the tutorial.
 2. Make sure to have a working [ROS distribution](https://docs.ros.org/en/humble/Installation.html) and install dependancies:
 ```bash
 sudo apt install \
