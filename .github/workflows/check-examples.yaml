@@ -116,6 +116,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
+          echo 'Acquire::Retries "5"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-retries
           apt-get update
           apt-get install -y --no-install-recommends octave python3-inflection python3-opencv python3-pip python3-pytest \
             $(printf "ros-${{ matrix.distro }}-%s " diagnostic-msgs foxglove-bridge foxglove-msgs image-proc imu-tools \
@@ -147,6 +148,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
+          echo 'Acquire::Retries "5"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-retries
           apt-get update
           apt-get install -y --no-install-recommends python3-pip python3-pytest xvfb \
             $(printf "ros-noetic-%s " actionlib foxglove-bridge gazebo-ros-control gazebo-ros-pkgs \
