@@ -31,6 +31,13 @@ if not os.path.exists(PATH_TO_OUTPUT_FOLDER):
     os.makedirs(PATH_TO_OUTPUT_FOLDER)
 
 
+def topic_metadata(**settings):
+    try:
+        return rosbag2_py.TopicMetadata(id=0, **settings)
+    except TypeError:  # ROS 2 Humble has no id
+        return rosbag2_py.TopicMetadata(**settings)
+
+
 def generate_joint_msgs(names: list, positions: list, ts) -> JointState:
     j_msg = JointState()
     j_msg.header.stamp = Time(nanoseconds=ts).to_msg()
@@ -95,7 +102,7 @@ class Ros2Writer():
     def create_topics(self, topics_and_types):
         for topic, t_type in topics_and_types.items():
             self.writer.create_topic(
-                rosbag2_py.TopicMetadata(
+                topic_metadata(
                     name=topic, type=t_type, serialization_format="cdr"
                 )
             )

@@ -12,12 +12,12 @@ short_description: "Use Foxglove to visualize 1X World Model Challenge"
 2. Execute the script `unpack_data.py`.
 3. Play the rosbag generated in `output/ros2/1x_eve`, with the following nodes:
 
-    a.  `ros2 run robot_state_publisher robot_state_publisher models/eve_r3.urdf`
+    a.  `ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="'$(cat models/eve_r3.urdf)'"`
 
     b. `ros2 run joint_state_publisher joint_state_publisher --ros-args -p source_list:=["joints"]`
 
     c. `ros2 launch foxglove_bridge foxglove_bridge_launch.xml`
 
-4. Open Foxglove, connect to a local port and load the layout [1X_EVE](foxglove_layouts/1X%20EVE.json).
+4. Open Foxglove, connect to a local port and load the layout [1X_EVE](foxglove_layouts/1X_EVE.json).
 
 

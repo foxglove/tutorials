@@ -1,0 +1,195 @@
+name: Check examples
+
+# Runs every example on small made-up samples. What isn't covered is listed in CONTRIBUTING.
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The packages are the ones that a reader needs, without versions, so that the newest ones get tested.
+        # An example that has a requirements.txt or a lock file is installed with it instead.
+        # NumPy has a limit for now, because TensorFlow 2.22.1 fails to import with NumPy 2.6.0. Drop it here and in
+        # the example's README once TensorFlow supports NumPy 2.6.
+        include:
+          - example: datasets/foxglove_av2_tutorial
+            packages: foxglove-sdk pandas pyarrow
+          - example: datasets/lafan1
+            packages: mcap-protobuf-support foxglove-schemas-protobuf numpy pandas yourdfpy
+          - example: datasets/open_x_embodiment
+            packages: tensorflow gcsfs foxglove-sdk tensorflow_datasets "numpy<2.6"
+          - example: datasets/subpipe_mcap
+            packages: mcap numpy opencv-python-headless pandas
+          - example: foxglove_sdk/ethernet_ip_integration
+            packages: -r foxglove_sdk/ethernet_ip_integration/requirements.txt
+          - example: foxglove_sdk/foxglove_so_100
+            packages: --extra-index-url https://download.pytorch.org/whl/cpu lerobot[feetech] foxglove-sdk yourdfpy scipy
+          - example: foxglove_sdk/rosconesp24_tutorial
+            packages: mcap pandas
+          - example: jupyter_notebooks/data_platform
+            packages: foxglove-sdk ipykernel nbclient
+          - example: jupyter_notebooks/getting_started
+            packages: ipykernel nbclient
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the newest packages
+        run: python -m pip install mcap mcap-protobuf-support ${{ matrix.packages }}
+      - name: Run the example
+        run: |
+          python -m pip list
+          python .utils/checks/python/$(basename ${{ matrix.example }}).py
+
+  docker-notebook:
+    name: jupyter_notebooks/data_platform (Docker image and Pipfile.lock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: docker build . -f NotebookDockerfile -t jupyter-data-platform
+        working-directory: jupyter_notebooks/data_platform
+      - run: python -m pip install foxglove-sdk nbclient
+      - run: python .utils/checks/python/data_platform.py --image jupyter-data-platform
+
+  orbbec:
+    name: foxglove_sdk/orbbec_gemini_305 (${{ matrix.versions }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - versions: uv.lock
+            sync: --locked
+          - versions: newest packages
+            sync: --upgrade
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - name: Run the example
+        working-directory: foxglove_sdk/orbbec_gemini_305
+        run: |
+          uv sync ${{ matrix.sync }}
+          uv run --no-sync --with mcap-protobuf-support python ../../.utils/checks/python/orbbec_gemini_305.py
+
+  ros2:
+    name: ROS 2 ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: ros:${{ matrix.distro }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the packages that the examples use
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          echo 'Acquire::Retries "5"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-retries
+          apt-get update
+          apt-get install -y --no-install-recommends octave python3-inflection python3-opencv python3-pip python3-pytest \
+            $(printf "ros-${{ matrix.distro }}-%s " diagnostic-msgs foxglove-bridge foxglove-msgs image-proc imu-tools \
+              lifecycle-msgs navigation2 robot-state-publisher rosbag2-storage-mcap rosbridge-suite rtabmap-ros \
+              tf2-geometry-msgs)
+          PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install foxglove-sdk mcap
+          npm install --prefix /tmp/jsdom jsdom
+      - name: Build and run the examples
+        shell: bash
+        env:
+          NODE_PATH: /tmp/jsdom/node_modules
+        run: |
+          source /opt/ros/${{ matrix.distro }}/setup.bash
+          python3 -m pytest -v --tb=short --durations=10 .utils/checks/ros/test_ros2.py .utils/checks/ros/test_ros2_datasets.py
+
+  ros1:
+    name: ROS 1 noetic
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: ros:noetic
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the packages that the examples use
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          echo 'Acquire::Retries "5"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-retries
+          apt-get update
+          apt-get install -y --no-install-recommends python3-pip python3-pytest xvfb \
+            $(printf "ros-noetic-%s " actionlib foxglove-bridge gazebo-ros-control gazebo-ros-pkgs \
+              joint-state-publisher-gui moveit-commander robot-state-publisher rosbridge-suite tf2-geometry-msgs tf2-ros \
+              ur-gazebo ur5e-moveit-config xacro)
+          pip3 install mcap-ros1-support
+          npm install --prefix /tmp/jsdom jsdom
+      - name: Build and run the examples
+        shell: bash
+        env:
+          NODE_PATH: /tmp/jsdom/node_modules
+        run: |
+          source /opt/ros/noetic/setup.bash
+          python3 -m pytest -v --tb=short --durations=10 .utils/checks/ros/test_ros1.py
+
+  rust:
+    name: integrations/ros2/rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: .utils/checks/ros/rust.sh
+
+  links:
+    name: Links and layout files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Open every link
+        run: python3 .utils/checks/links.py
+      - name: Read every layout and schema
+        if: always()
+        run: |
+          git ls-files -z '*.json' | while IFS= read -r -d '' file; do
+            python3 -m json.tool "$file" > /dev/null || { echo "::error title=Not valid JSON::$file"; failed=1; }
+            [ -z "$failed" ] || exit 1
+          done

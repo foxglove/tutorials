@@ -265,7 +265,7 @@ cd ros2_ws/src
 ros2 pkg create --build-type ament_python --license Apache-2.0 euroc_slam
 ```
 
-The EuRoC dataset was recorded on an Asctec Firefly drone, and its URDF model is included in the open-source [RotorS](https://github.com/ethz-asl/rotors_simulator) project for ROS 1. The exact URDF files and meshes for the Firefly can be downloaded [here](https://github.com/foxglove/tutorials/tree/main/datasets/EuRoC_MAV/ros2/src/euroc_slam).
+The EuRoC dataset was recorded on an Asctec Firefly drone, and its URDF model is included in the open-source [RotorS](https://github.com/ethz-asl/rotors_simulator) project for ROS 1. The exact URDF files and meshes for the Firefly can be downloaded [here](https://github.com/foxglove/tutorials/tree/main/datasets/EuRoC_MAV/ros2_ws/src/euroc_slam).
 
 ![drone_img](media/model.png)
 
@@ -333,7 +333,7 @@ def generate_launch_description():
         executable='static_transform_publisher',
         name='static_transform_publisher',
         output='screen',
-        arguments=['0', '0', '0', '0', '0', '0', 'base_link', 'firefly/base_link']
+        arguments=['--frame-id', 'base_link', '--child-frame-id', 'firefly/base_link']
  )
 
  firefly_state_publisher_node = Node(
