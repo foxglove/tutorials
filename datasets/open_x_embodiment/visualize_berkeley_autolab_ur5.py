@@ -1,7 +1,7 @@
 import tensorflow_datasets as tfds
 import foxglove
 from foxglove import Channel
-from foxglove.schemas import (
+from foxglove.messages import (
     RawImage,
     FrameTransform,
     Vector3,
