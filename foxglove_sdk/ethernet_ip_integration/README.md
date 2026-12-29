@@ -36,4 +36,4 @@ If successful, it should start Foxglove server and show the following output:
 ## Viewing the data
 To view the data, start Foxglove and open a new connection to `ws://localhost:8765`. If everything is well, you will see several topics derived from EIP tags. Now, you should be able to load different panels and view the data. You can use a layout in `foxglove_sdk/ethernet_ip_integration/layouts/eip_layout.json`.
 
-Alternatively, you can open our [logged MCAP file](foxglove_sdk/ethernet_ip_integration/mcap/foxglove_eip_bridge_2025-07-04_17-53-27.mcap) and view our recording of a simulated run.
+Alternatively, you can open our [logged MCAP file](mcap/foxglove_eip_bridge_2025-07-04_17-53-27.mcap) and view our recording of a simulated run.

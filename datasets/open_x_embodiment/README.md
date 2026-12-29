@@ -10,11 +10,10 @@ These are the tutorial files that show how you can visualize Open-X Embodiment d
 To execute the script, you will need to install the following Python dependencies:
 
 ```
-tensorflow
-gcsfs
-foxglove-sdk
-tensorflow_datasets
+pip install tensorflow gcsfs foxglove-sdk tensorflow_datasets "numpy<2.6"
 ```
+
+The NumPy limit is there because TensorFlow 2.22.1 fails to import with NumPy 2.6.0. You can drop it once TensorFlow supports NumPy 2.6.
 
 We include a layout `foxglove_tutorials/open_x_embodiment/layouts/berkeley_autloab_ur5_layout.json` that you can use to view all the data that we included in the tutorial.
 
