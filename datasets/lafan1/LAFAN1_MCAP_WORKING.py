@@ -13,9 +13,9 @@ from foxglove_schemas_protobuf.Vector3_pb2 import Vector3
 from foxglove_schemas_protobuf.Quaternion_pb2 import Quaternion
 from google.protobuf.timestamp_pb2 import Timestamp
 
-# URDF parsing via urdfpy
-# pip install urdfpy
-from urdfpy import URDF
+# URDF parsing via yourdfpy
+# pip install yourdfpy
+from yourdfpy import URDF
 
 ################################################################################
 # CONFIG
@@ -45,7 +45,7 @@ JOINT_NAME_TO_CSV_INDEX = {joint: i for i, joint in enumerate(columns, start=8)}
 print(JOINT_NAME_TO_CSV_INDEX)
 
 # If your URDF does NOT define the pelvis as a floating joint,
-# but your CSV tracks pelvis XYZ + quaternion, we apply that after link_fk().
+# but your CSV tracks pelvis XYZ + quaternion, we apply that after the forward kinematics.
 WORLD_FRAME_ID = "world"   # top-level frame
 PELVIS_LINK_NAME = "pelvis"  # the URDF's root link
 FLOATING_ROOT_FROM_CSV = True  # set to False if the URDF truly has a floating joint
@@ -125,11 +125,12 @@ def rot_matrix_to_quat(R):
 
 def convert_csv_to_mcap(csv_path, urdf_path, mcap_path):
     print(f"Loading URDF from {urdf_path} ...")
-    robot = URDF.load(urdf_path)
+    robot = URDF.load(urdf_path, load_meshes=False)
 
     # If we want to figure out the parent->child map for each link,
-    # we can do so. But for actual transforms, we'll rely on link_fk:
-    #   fk_poses = robot.link_fk(cfg=joint_positions)
+    # we can do so. But for actual transforms, we'll rely on forward kinematics:
+    #   robot.update_cfg(joint_positions)
+    #   robot.get_transform(link_name)
 
     with open(csv_path, "r") as csv_file, open(mcap_path, "wb") as out_file, Writer(out_file) as mcap_writer:
         csv_reader = csv.reader(csv_file)
@@ -163,20 +164,21 @@ def convert_csv_to_mcap(csv_path, urdf_path, mcap_path):
                 else:
                     joint_positions[joint_name] = 0.0
 
-            # 4) Let urdfpy do forward kinematics at the "default" root link
+            # 4) Let yourdfpy do forward kinematics at the "default" root link
             #    (which is presumably pelvis or something else).
             #    This produces transforms from the URDF's base_link to each link.
-            fk_poses = robot.link_fk(cfg=joint_positions)  # {LinkObj: 4x4 matrix}
+            robot.update_cfg(joint_positions)
+            fk_poses = {name: robot.get_transform(name) for name in robot.link_map}  # {link name: 4x4 matrix}
 
             # If the pelvis is actually the URDF’s root, then the above transforms
             # are already in the pelvis’ coordinate frame. If we’re modeling the pelvis
             # as a floating link in the CSV (but not in the URDF), multiply each link.
             link_poses = {}
             if FLOATING_ROOT_FROM_CSV:
-                for link_obj, local_tf in fk_poses.items():
+                for link_name, local_tf in fk_poses.items():
                     # Compose with base_pose_4x4:
                     global_tf = base_pose_4x4 @ local_tf
-                    link_poses[link_obj] = global_tf
+                    link_poses[link_name] = global_tf
             else:
                 # If your URDF truly has a floating joint for pelvis, you can skip this:
                 link_poses = fk_poses
@@ -190,8 +192,8 @@ def convert_csv_to_mcap(csv_path, urdf_path, mcap_path):
             # from robot.joints. But for visualization, referencing them all from "world"
             # or from "pelvis" is often enough.
 
-            for link_obj, mat in link_poses.items():
-                child_frame_id = link_obj.name
+            for link_name, mat in link_poses.items():
+                child_frame_id = link_name
 
                 # If you want an actual parent link, you can look up the joint and find
                 # who the parent is. For a simple approach, let's just say everything is

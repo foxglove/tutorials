@@ -18,6 +18,6 @@ short_description: "Use Foxglove to visualize 1X World Model Challenge"
 
     c. `ros2 launch foxglove_bridge foxglove_bridge_launch.xml`
 
-4. Open Foxglove, connect to a local port and load the layout [1X_EVE](foxglove_layouts/1X%20EVE.json).
+4. Open Foxglove, connect to a local port and load the layout [1X_EVE](foxglove_layouts/1X_EVE.json).
 
 

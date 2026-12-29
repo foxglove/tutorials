@@ -6,7 +6,7 @@ short_description: "Visualize Matlab files for NASA Valkyrie box pickup task"
 # Introduction
 
 This folder contains an example on how to generate MCAP files from `.mat` files typically used in MATLAB or Octave.
-In this case, each variable is treated individually, one MCAP file is generated for each variable, for the sake of the example. However, multiple channels can be written to the same MCAP file. Please see also [ROSCon Spain MCAP tutorial](https://github.com/foxglove/tutorials/tree/main/mcap/rosconesp24_tutorial).
+In this case, each variable is treated individually, one MCAP file is generated for each variable, for the sake of the example. However, multiple channels can be written to the same MCAP file. Please see also [ROSCon Spain MCAP tutorial](https://github.com/foxglove/tutorials/tree/main/foxglove_sdk/rosconesp24_tutorial).
 
 # Download the dataset
 
