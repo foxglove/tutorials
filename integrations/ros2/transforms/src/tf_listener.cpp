@@ -26,6 +26,7 @@ private:
     // Subscription to pose published by sensor node
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr pose_sub_;
     // Buffer that stores several seconds of transforms for easy lookup by the listener
+    // (declared before tf_listener_, so that it's destroyed after the listener that uses it)
     std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
     // Listener for the broadcast transform message
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
