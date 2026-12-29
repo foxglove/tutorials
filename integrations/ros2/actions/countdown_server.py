@@ -37,7 +37,7 @@ class CountdownServer(Node):
 
         goal_handle.succeed()
         result = Countdown.Result()
-        result.is_finished = true
+        result.is_finished = True
         return result
 
 def main(args=None):
