@@ -35,7 +35,7 @@ def workspace(tmp_path_factory):
     packages = [p for p in packages if p.name != "string_length_node"]  # Rust, see rust.sh
     packages.append(ROOT / "datasets/EuRoC_MAV/ros2_ws/src/euroc_slam")
     for package in packages:
-        shutil.copytree(package, path / "src" / package.relative_to(ROOT))
+        shutil.copytree(package, path / "src" / package.relative_to(ROOT), dirs_exist_ok=True)
 
     # The actions example only has the lines to add to a package, so add them to a new one.
     actions = path / "src/my_ros2_package"

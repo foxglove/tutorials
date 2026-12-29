@@ -219,6 +219,8 @@ jobs:
             found=$(gh api --paginate "repos/$REPO/check-runs/$id/annotations" --jq \
               '.[] | select(.annotation_level == "failure" and (.title // "") != "") | "- **\(.title)**: `\(.message | split("\n")[0] | gsub("`"; ""))`"')
             broken+="${found:-- **$name**}"$'\n'
+            # GitHub keeps the first ten errors of a step.
+            [ "$(wc -l <<< "$found")" -lt 10 ] || broken+="- More in **$name**, see its output"$'\n'
           done <<< "$jobs"
 
           if [ -n "$broken" ]; then
