@@ -24,6 +24,8 @@ jobs:
       matrix:
         # The packages are the ones that a reader needs, without versions, so that the newest ones get tested.
         # An example that has a requirements.txt or a lock file is installed with it instead.
+        # NumPy has a limit for now, because TensorFlow 2.22.1 fails to import with NumPy 2.6.0. Drop it here and in
+        # the example's README once TensorFlow supports NumPy 2.6.
         include:
           - example: datasets/foxglove_av2_tutorial
             packages: foxglove-sdk pandas pyarrow
@@ -239,6 +241,12 @@ jobs:
           number=$(gh api "repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq \
             'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [ -n "$number" ]; then
+            # GitHub notifies nobody of an edit, so a comment says when other examples are broken than last time.
+            names() { grep -oE '^- (More in )?\*\*[^*]+\*\*' | sort -u || true; }
+            before=$(gh api "repos/$REPO/issues/$number" --jq '.body // ""' | names)
+            if [ "$(names <<< "$body")" != "$before" ]; then
+              gh api "repos/$REPO/issues/$number/comments" -f body="$body" --jq .html_url
+            fi
             gh api -X PATCH "repos/$REPO/issues/$number" -f body="$body" --jq .html_url
           elif [ -n "$broken" ]; then
             gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$body" --jq .html_url
