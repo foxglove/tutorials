@@ -345,7 +345,7 @@ def test_euroc_slam(ros2, node):
 
     spin_until(node, drone_is_there, "the drone's spinning rotors on /joint_states and /tf")
     time.sleep(5)
-    for died in re.findall(r"\[(.*)-\d+\]: process has died", launch.output):
+    for died in re.findall(r"\[([^\[\]]+)-\d+\]: process has died", launch.output):
         if died in ("foxglove_bridge", "robot_state_publisher", "firefly_state_publisher"):
             pytest.fail(f"{died} has died\n{launch.output}", False)
         warnings.warn(f"{died} has died, which the launch file of rtabmap_examples starts", stacklevel=1)
