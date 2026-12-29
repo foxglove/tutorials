@@ -194,7 +194,7 @@ jobs:
   weekly-issue:
     name: Weekly issue
     needs: [python, docker-notebook, orbbec, ros2, ros1, rust, links]
-    if: always() && github.event_name == 'schedule'
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The only job that can write anything. It runs no code from the repository.
