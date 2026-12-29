@@ -19,10 +19,10 @@ The script `so_arm_100_foxglove_viewer.py` does the following:
 ## Dependencies
 
 The dependencies you will need to install for this to work:
-* [LeRobot](https://github.com/huggingface/lerobot), make sure Feetech library is also installed
+* [LeRobot](https://github.com/huggingface/lerobot) with Feetech motor support (`pip install "lerobot[feetech]"`). Current LeRobot needs Python 3.12 or newer
 * [Foxglove-SDK](https://pypi.org/project/foxglove-sdk/)
-* [URDFPY](https://pypi.org/project/urdfpy/)
-* [numpy](https://pypi.org/project/numpy/)
+* [yourdfpy](https://pypi.org/project/yourdfpy/)
+* [SciPy](https://pypi.org/project/scipy/)
 * _Optional:_ [Node.js](https://nodejs.org/) if you wish to load your URDF over HTTP
 
 > [!TIP]
