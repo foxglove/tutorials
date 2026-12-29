@@ -347,9 +347,11 @@ def test_euroc_slam(ros2, node):
 
 @example("datasets/1x_eve")
 def test_1x_eve_robot(start, node):
-    """The README's command that loads the robot"""
-    command = "ros2 run robot_state_publisher robot_state_publisher models/eve_r3.urdf".split()
-    publisher = start(*command, cwd=copy_example("datasets/1x_eve"))
+    """Loads the robot with the command from the README."""
+    folder = copy_example("datasets/1x_eve")
+    readme = (folder / "README.md").read_text(encoding="utf-8")
+    command = re.search(r"`(ros2 run robot_state_publisher .*)`", readme).group(1)
+    publisher = start("bash", "-c", f"exec {command}", cwd=folder)
     robots = []
     latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     node.create_subscription(String, "/robot_description", robots.append, latched)
