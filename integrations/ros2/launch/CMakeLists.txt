@@ -22,19 +22,19 @@ find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
 set(dependencies
-  rclcpp
-  std_msgs
-  geometry_msgs
+  rclcpp::rclcpp
+  ${std_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
 )
 
 add_executable(compute_node src/compute.cpp)
-ament_target_dependencies(compute_node ${dependencies})
+target_link_libraries(compute_node PUBLIC ${dependencies})
 
 add_executable(sensor_node src/sensor.cpp)
-ament_target_dependencies(sensor_node ${dependencies})
+target_link_libraries(sensor_node PUBLIC ${dependencies})
 
 add_executable(motor_node src/motor.cpp)
-ament_target_dependencies(motor_node ${dependencies})
+target_link_libraries(motor_node PUBLIC ${dependencies})
 
 install(TARGETS
   compute_node

@@ -1,9 +1,9 @@
 #include <rclcpp/rclcpp.hpp>
 #include "geometry_msgs/msg/pose_stamped.hpp"
-#include "tf2_geometry_msgs/tf2_geometry_msgs.h"
-#include "tf2/exceptions.h"
-#include "tf2_ros/transform_listener.h"
-#include "tf2_ros/buffer.h"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+#include "tf2/exceptions.hpp"
+#include "tf2_ros/transform_listener.hpp"
+#include "tf2_ros/buffer.hpp"
 
 class TfListener : public rclcpp::Node{
 private:
@@ -25,10 +25,11 @@ private:
     }
     // Subscription to pose published by sensor node
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr pose_sub_;
+    // Buffer that stores several seconds of transforms for easy lookup by the listener
+    // (declared before tf_listener_, so that it's destroyed after the listener that uses it)
+    std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
     // Listener for the broadcast transform message
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
-    // Buffer that stores several seconds of transforms for easy lookup by the listener
-    std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
     // Pose in source frame (`sensor_link`)
     geometry_msgs::msg::PoseStamped pose_in_;
     // Pose in target frame (`arm_end_link`)

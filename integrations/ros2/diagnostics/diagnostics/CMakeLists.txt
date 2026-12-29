@@ -11,14 +11,12 @@ find_package(rclcpp REQUIRED)
 find_package(diagnostic_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 
-set(dependencies
-  rclcpp
-  diagnostic_msgs
-  std_msgs
-)
-
 add_executable(diagnostics_publisher src/main.cpp)
-ament_target_dependencies(diagnostics_publisher ${dependencies})
+target_link_libraries(diagnostics_publisher PUBLIC
+  rclcpp::rclcpp
+  ${diagnostic_msgs_TARGETS}
+  ${std_msgs_TARGETS}
+)
 
 install(TARGETS
   diagnostics_publisher

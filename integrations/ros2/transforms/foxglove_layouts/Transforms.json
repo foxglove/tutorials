@@ -1,5 +1,25 @@
 {
   "configById": {
+    "Teleop!2k7mqxd": {
+      "topic": "/cmd_vel",
+      "publishRate": 1,
+      "upButton": {
+        "field": "linear-x",
+        "value": 1
+      },
+      "downButton": {
+        "field": "linear-x",
+        "value": -1
+      },
+      "leftButton": {
+        "field": "linear-y",
+        "value": 1
+      },
+      "rightButton": {
+        "field": "linear-y",
+        "value": -1
+      }
+    },
     "Publish!o5nlbh": {
       "topicName": "/cmd_vel",
       "datatype": "geometry_msgs/Twist",
@@ -162,10 +182,15 @@
   "layout": {
     "direction": "row",
     "first": {
-      "first": "Publish!o5nlbh",
-      "second": "RosOut!1iz5kjk",
+      "first": "Teleop!2k7mqxd",
+      "second": {
+        "first": "Publish!o5nlbh",
+        "second": "RosOut!1iz5kjk",
+        "direction": "column",
+        "splitPercentage": 50
+      },
       "direction": "column",
-      "splitPercentage": 45
+      "splitPercentage": 34
     },
     "second": {
       "direction": "row",

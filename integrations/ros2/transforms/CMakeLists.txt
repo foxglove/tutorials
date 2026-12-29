@@ -26,19 +26,20 @@ find_package(tf2_geometry_msgs REQUIRED)
 find_package(foxglove_bridge REQUIRED)
 
 set(dependencies
-  std_msgs
-  tf2
-  geometry_msgs
-  tf2_ros
-  tf2_geometry_msgs
+  rclcpp::rclcpp
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${std_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
 )
 
 add_executable(tf_broadcaster src/tf_broadcaster.cpp)
-ament_target_dependencies(tf_broadcaster ${dependencies})
+target_link_libraries(tf_broadcaster PUBLIC ${dependencies})
 add_executable(tf_listener src/tf_listener.cpp)
-ament_target_dependencies(tf_listener ${dependencies})
+target_link_libraries(tf_listener PUBLIC ${dependencies})
 add_executable(sensor_node src/sensor.cpp)
-ament_target_dependencies(sensor_node ${dependencies})
+target_link_libraries(sensor_node PUBLIC ${dependencies})
 
 install(TARGETS
   tf_listener
