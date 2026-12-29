@@ -2,6 +2,7 @@
 title: "Analyze Your Robotics Data with Jupyter Notebooks"
 blog_post_url: "https://foxglove.dev/blog/analyze-your-robotics-data-with-jupyter-notebooks"
 short_description: "Load and analyze data in Jupyter Notebooks using Foxglove Data Management"
+colab_url: "https://colab.research.google.com/github/foxglove/tutorials/blob/main/jupyter_notebooks/data_platform/FoxgloveDataPlatform.ipynb"
 ---
 # Jupyter notebook examples with Foxglove Data Management
 
