@@ -18,6 +18,6 @@ A `diagnostics_publisher` node that publishes a `DiagnosticArray` message with t
 
 | Package | Run it with | Supervised topic |
 | --- | --- | --- |
-| `diagnostics` (C++, the code in the blog post) | `ros2 run diagnostics diagnostics_publisher` | `/topic` |
+| `diagnostics` (C++, follows the blog post) | `ros2 run diagnostics diagnostics_publisher` | `/topic` |
 | `diagnostics_publisher_cpp` | `ros2 run diagnostics_publisher_cpp diagnostics_publisher` | `/supervised_topic` |
 | `diagnostics_publisher_py` | `ros2 run diagnostics_publisher_py diagnostics_publisher_py` | `/supervised_topic` |
