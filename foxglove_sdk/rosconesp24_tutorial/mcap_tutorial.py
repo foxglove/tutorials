@@ -85,7 +85,7 @@ battery_data = {
     "timestamp": df["timestamp"],
     "values": [],
 }
-for bat in df["batery"]:
+for bat in df["battery"]:
     new_value = {
         "percentage": bat,
     }

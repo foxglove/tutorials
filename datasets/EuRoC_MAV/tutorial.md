@@ -58,7 +58,7 @@ We will use the Foxglove SDK to convert the EuRoC dataset to an MCAP with the fo
 /cam1/image_raw -> sensor_msgs/msg/Image
 /imu0 -> sensor_msgs/msg/Imu
 ```
-then record a new MCAP with pointcloud data and a visualization of our robot. MCAP is the default storage format for ROS 2 (Iron) and newer due to its optimized recording and ability to integrate with third-party tools outside ROS environments, making it the ideal format to work with SLAM data. If using a different SLAM dataset that is in ROS 1 .bag format or ROS 2 .db3 format, conversion to MCAP becomes trivial using the [MCAP command line interface (CLI)](https://mcap.dev/guides/no-such-page).
+then record a new MCAP with pointcloud data and a visualization of our robot. MCAP is the default storage format for ROS 2 (Iron) and newer due to its optimized recording and ability to integrate with third-party tools outside ROS environments, making it the ideal format to work with SLAM data. If using a different SLAM dataset that is in ROS 1 .bag format or ROS 2 .db3 format, conversion to MCAP becomes trivial using the [MCAP command line interface (CLI)](https://mcap.dev/guides/cli).
 #### Option 1: Your SLAM dataset is a directory of files.
 Clone the </span>[code repository](https://github.com/foxglove/tutorials/tree/main/datasets/EuRoC_MAV) for this tutorial. In a new python virtual environment, install the following dependencies:
 ```bash
@@ -70,7 +70,7 @@ python3 convert-euroc-2-mcap.py --src <data/path> --dst <output/path>.mcap
 ```
 
 #### Option 2: Your SLAM dataset is a ROS bag.
-The [MCAP CLI](https://mcap.dev/guides/no-such-page) comes with commands to quickly convert bag files to MCAP! `mcap convert <ros_bag/path> <mcap/path>` can be used as long as the message definitions contain the information that RTAB-Map is expecting. It may be beneficial to convert ROS 1 bags to ROS 2 bag format first before converting to MCAP to improve compatibility. Foxglove's built-in [debugging panels](https://docs.foxglove.dev/docs/visualization/panels/raw-messages) are a quick way to verify topic contents match.
+The [MCAP CLI](https://mcap.dev/guides/cli) comes with commands to quickly convert bag files to MCAP! `mcap convert <ros_bag/path> <mcap/path>` can be used as long as the message definitions contain the information that RTAB-Map is expecting. It may be beneficial to convert ROS 1 bags to ROS 2 bag format first before converting to MCAP to improve compatibility. Foxglove's built-in [debugging panels](https://docs.foxglove.dev/docs/visualization/panels/raw-messages) are a quick way to verify topic contents match.
 
 ## Step 3: Visualize the Data
 Just like that, we are ready to perform SLAM and visualize the data! Open four new terminals. In the first terminal, start the Foxglove bridge:
