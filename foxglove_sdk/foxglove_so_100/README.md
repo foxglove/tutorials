@@ -25,6 +25,8 @@ The dependencies you will need to install for this to work:
 * [SciPy](https://pypi.org/project/scipy/)
 * _Optional:_ [Node.js](https://nodejs.org/) if you wish to load your URDF over HTTP
 
+The script was last checked in December 2026, without a real arm, on Python 3.12 with `lerobot` 0.7.1, `foxglove-sdk` 0.34.0, `yourdfpy` 0.0.60 and `scipy` 1.18.1.
+
 > [!TIP]
 > Foxglove can [load URDFs in several ways](https://docs.foxglove.dev/docs/visualization/panels/3d#add-urdf) including from a file path depending on your needs.
 
