@@ -1,5 +1,6 @@
 """Builds every ROS 2 example in one workspace and runs it."""
 
+import itertools
 import os
 import re
 import shutil
@@ -15,6 +16,7 @@ from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import PoseStamped, Twist
 from lifecycle_msgs.srv import ChangeState
 from rclpy.qos import DurabilityPolicy, QoSProfile
+from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Int16, String
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -328,18 +330,28 @@ def test_euroc_slam(ros2, node):
     buffer, joints = Buffer(), []
     TransformListener(buffer, node)
     node.create_subscription(JointState, "/joint_states", joints.append, 10)
-    now = rclpy.time.Time()
-    spin_until(node, lambda: joints, "spinning rotors on /joint_states")
-    spin_until(node, lambda: buffer.can_transform("base_link", "firefly_rotor_0", now), "the drone's frames on /tf")
+
+    # The nodes follow the clock of the recording, which `ros2 bag play --clock` publishes in the README
+    clock = node.create_publisher(Clock, "/clock", 10)
+    recorded_time = itertools.count(1_403_636_579_000_000_000, 50_000_000)
+
+    def drone_is_there():
+        now = rclpy.time.Time(nanoseconds=next(recorded_time))
+        clock.publish(Clock(clock=now.to_msg()))
+        return joints and buffer.can_transform("base_link", "firefly_rotor_0", rclpy.time.Time())
+
+    spin_until(node, drone_is_there, "the drone's spinning rotors on /joint_states and /tf")
     time.sleep(5)
     assert "process has died" not in launch.output, launch.output
 
 
 @example("datasets/1x_eve")
 def test_1x_eve_robot(start, node):
-    """The README's command that loads the robot"""
-    command = "ros2 run robot_state_publisher robot_state_publisher models/eve_r3.urdf".split()
-    publisher = start(*command, cwd=copy_example("datasets/1x_eve"))
+    """Loads the robot with the command from the README."""
+    folder = copy_example("datasets/1x_eve")
+    readme = (folder / "README.md").read_text(encoding="utf-8")
+    command = re.search(r"`(ros2 run robot_state_publisher .*)`", readme).group(1)
+    publisher = start("bash", "-c", f"exec {command}", cwd=folder)
     robots = []
     latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     node.create_subscription(String, "/robot_description", robots.append, latched)

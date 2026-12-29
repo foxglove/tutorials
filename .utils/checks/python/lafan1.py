@@ -2,6 +2,7 @@
 
 import csv
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -41,5 +42,13 @@ from mcap_protobuf.decoder import DecoderFactory
 with open(example / "pose_data.mcap", "rb") as f:
     message = next(make_reader(f, decoder_factories=[DecoderFactory()]).iter_decoded_messages()).decoded_message
 expect(sorted(t.child_frame_id for t in message.transforms), sorted(links), "links in /tf")
-pelvis = next(t for t in message.transforms if t.child_frame_id == "pelvis")
-expect(f"{pelvis.translation.z:.3f}", f"{float(lines[1].split(',')[3]):.3f}", "height of the pelvis")
+row = [float(value) for value in lines[1].split(",")]
+x, y, z, w = row[4:8]  # the pelvis, and then a turn around z by the angle of the first joint
+sin, cos = math.sin(row[8] / 2), math.cos(row[8] / 2)
+turned = (x * cos + y * sin, y * cos - x * sin, z * cos + w * sin, w * cos - z * sin)
+frames = {t.child_frame_id: t for t in message.transforms}
+for name, expected in (("pelvis", (x, y, z, w)), (links[1], turned)):
+    actual = frames[name].rotation
+    close = all(abs(a - e) < 1e-4 for a, e in zip((actual.x, actual.y, actual.z, actual.w), expected))
+    expect(close, True, f"rotation of {name}")
+expect(f"{frames['pelvis'].translation.z:.3f}", f"{row[3]:.3f}", "height of the pelvis")
