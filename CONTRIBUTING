@@ -20,3 +20,27 @@ To contribute a tutorial, please follow these steps:
         - `visualize_url` - the url to Foxglove visualization (optional)
 4. Install generate_readme.py dependencies: `pip install -r .utils/requirements.txt`
 5. Regenerate the main README.md by running `python .utils/generate_readme.py` from the root of the repo
+6. Add a check that runs your tutorial, see below
+
+
+## Automated checks
+
+GitHub runs every example on each pull request, and once a week with the newest packages, so that we notice when a new release breaks one (`.github/workflows/check-examples.yaml`). The weekly run opens one issue that names the broken examples, and updates it while it's open.
+
+The checks are in `.utils/checks`. They use small made-up samples and work on a copy of the example:
+
+* ROS examples: `ros/test_ros1.py`, `ros/test_ros2.py` and `ros/test_ros2_datasets.py`. ROS 2 packages in `integrations/ros2` are built without adding them anywhere, but need a test that runs them
+* Python scripts and notebooks: `python/<name of the folder>.py`, with a line in the workflow that lists the packages to install
+* Links in Markdown files and notebooks: `links.py`. Nothing to add for a new tutorial
+
+To run one yourself, install the packages listed in the workflow and start it from the root of the repo, for example `python .utils/checks/python/subpipe_mcap.py`.
+
+### What isn't covered
+
+* The Foxglove app: layouts are only checked for being valid JSON, and nothing looks at how the data is shown
+* Real hardware: the SO-100 arm and its cameras, and the Orbbec Gemini 305. Made-up joint positions and frames take their place, so opening the devices isn't covered, and neither is the Orbbec option `--cloud-color rgb`
+* Full datasets: Argoverse 2, EuRoC MAV, SubPipe, Open X-Embodiment, the 1X video and the G1 robot description for LAFAN1 are replaced by small samples. SLAM with EuRoC MAV only starts, it doesn't process a recording
+* The Foxglove API: the data platform notebook gets a made-up recording instead
+* Opening the notebooks in Colab or Binder
+* Navigation with Nav2: the servers have to accept `nav2_params.yaml`, but no robot drives
+* Links to sites that turn automated visitors away, and links to `app.foxglove.dev` and Discord, which open even when the page behind them is gone

@@ -29,7 +29,7 @@ jobs:
           - example: datasets/foxglove_av2_tutorial
             packages: foxglove-sdk pandas pyarrow
           - example: datasets/lafan1
-            packages: mcap-protobuf-support foxglove-schemas-protobuf numpy pandas urdfpy
+            packages: mcap-protobuf-support foxglove-schemas-protobuf numpy pandas yourdfpy
           - example: datasets/open_x_embodiment
             packages: tensorflow gcsfs foxglove-sdk tensorflow_datasets "numpy<2.6"
           - example: datasets/subpipe_mcap
@@ -190,3 +190,53 @@ jobs:
             python3 -m json.tool "$file" > /dev/null || { echo "::error title=Not valid JSON::$file"; failed=1; }
             [ -z "$failed" ] || exit 1
           done
+
+  weekly-issue:
+    name: Weekly issue
+    needs: [python, docker-notebook, orbbec, ros2, ros1, rust, links]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The only job that can write anything. It runs no code from the repository.
+    permissions:
+      actions: read
+      checks: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.run_id }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: "Weekly check: some examples are broken"
+    steps:
+      - name: Open or update the issue that names the broken examples
+        run: |
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --jq \
+            '.jobs[] | select(.status == "completed" and (.conclusion | IN("success", "skipped") | not)) | "\(.id) \(.name)"')
+          broken=""
+          while read -r id name; do
+            [ -n "$id" ] || continue
+            # The ROS and link checks say which example failed. The other jobs are named after their example.
+            found=$(gh api --paginate "repos/$REPO/check-runs/$id/annotations" --jq \
+              '.[] | select(.annotation_level == "failure" and (.title // "") != "") | "- **\(.title)**: `\(.message | split("\n")[0] | gsub("`"; ""))`"')
+            broken+="${found:-- **$name**}"$'\n'
+          done <<< "$jobs"
+
+          if [ -n "$broken" ]; then
+            body="These failed in [the latest weekly run]($RUN_URL), which has the full output:"$'\n\n'"$broken"
+          else
+            body="Everything passed in [the latest weekly run]($RUN_URL), so this issue can be closed."
+          fi
+          echo "$body" | tee "$GITHUB_STEP_SUMMARY"
+
+          if [ "$(gh api "repos/$REPO" --jq .has_issues)" != true ]; then
+            echo "::warning::No issue was opened, because Issues are turned off in this repository's settings."
+            exit 0
+          fi
+          number=$(gh api "repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq \
+            'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$number" -f body="$body" --jq .html_url
+          elif [ -n "$broken" ]; then
+            gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$body" --jq .html_url
+          fi
