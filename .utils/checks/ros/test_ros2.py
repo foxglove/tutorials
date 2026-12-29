@@ -148,7 +148,7 @@ def test_launch(ros2, node, foxglove_app):
     # Launch sends the output of these nodes to its log files, so ask the running nodes instead.
     expected = {"/sense_think_act/compute_node", "/sense_think_act/sensor_node", "/sense_think_act/motor_node"}
     expected |= {"/core/robot_node", "/foxglove_bridge"}
-    wait_until(lambda: expected <= set(run_until_it_works("ros2", "node", "list").split()), f"the nodes {expected}")
+    wait_until(lambda: expected <= set(run_until_it_works("ros2", "node", "list").split()), f"the nodes {sorted(expected)}")
     assert "RobotA" in run_until_it_works("ros2", "param", "get", "/core/robot_node", "robot_name")
     speeds = []
     node.create_subscription(Twist, "/sense_think_act/cmd_vel", speeds.append, 10)
