@@ -33,6 +33,13 @@ if not os.path.exists(PATH_TO_OUTPUT_FOLDER):
     os.mkdir(PATH_TO_OUTPUT_FOLDER)
 
 
+def topic_metadata(**settings):
+    try:
+        return rosbag2_py.TopicMetadata(id=0, **settings)
+    except TypeError:  # ROS 2 Humble has no id
+        return rosbag2_py.TopicMetadata(**settings)
+
+
 def joint_state_write_to_ros2bag(filename: str, topic_name: str, values: list):
     writer = rosbag2_py.SequentialWriter()
     output_path = os.path.join(PATH_TO_OUTPUT_FOLDER, filename+".mcap")
@@ -44,7 +51,7 @@ def joint_state_write_to_ros2bag(filename: str, topic_name: str, values: list):
     )
 
     writer.create_topic(
-        rosbag2_py.TopicMetadata(
+        topic_metadata(
             name=topic_name, type="sensor_msgs/msg/JointState", serialization_format="cdr"
         )
     )
@@ -81,7 +88,7 @@ def vector3_write_to_ros2bag(filename: str, topic_name: str, values: list):
     )
 
     writer.create_topic(
-        rosbag2_py.TopicMetadata(
+        topic_metadata(
             name=topic_name, type="geometry_msgs/msg/Vector3", serialization_format="cdr"
         )
     )
@@ -113,7 +120,7 @@ def vector2_write_to_ros2bag(filename: str, topic_name: str, values: list):
     )
 
     writer.create_topic(
-        rosbag2_py.TopicMetadata(
+        topic_metadata(
             name=topic_name, type="foxglove_msgs/msg/Vector2", serialization_format="cdr"
         )
     )

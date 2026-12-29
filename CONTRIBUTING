@@ -42,5 +42,5 @@ To run one yourself, install the packages listed in the workflow and start it fr
 * Full datasets: Argoverse 2, EuRoC MAV, SubPipe, Open X-Embodiment, the 1X video and the G1 robot description for LAFAN1 are replaced by small samples. SLAM with EuRoC MAV only starts, it doesn't process a recording
 * The Foxglove API: the data platform notebook gets a made-up recording instead
 * Opening the notebooks in Colab or Binder
-* Navigation with Nav2: the servers have to accept `nav2_params.yaml`, but no robot drives
+* Navigation with Nav2: the servers have to accept `nav2_params.yaml` on ROS 2 Humble, which the file is for, but no robot drives
 * Links to sites that turn automated visitors away, and links to `app.foxglove.dev` and Discord, which open even when the page behind them is gone

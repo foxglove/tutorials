@@ -47,7 +47,7 @@ def workspace(tmp_path_factory):
     path.joinpath("build.log").write_text("")
     for package in ("params_pkg", "launch_pkg", "transforms", "fg_gazebo_example", "my_ros1_package"):
         # One workspace, built package by package, so that one broken example doesn't hide the others.
-        build = f"catkin_make install --only-pkg-with-deps {package} >> build.log 2>&1 && touch {package}.built"
+        build = f"catkin_make --only-pkg-with-deps {package} >> build.log 2>&1 && touch {package}.built"
         subprocess.run(["bash", "-c", build], cwd=str(path))
     return path
 
@@ -61,7 +61,7 @@ def ros1(workspace, start):
             log = (workspace / "build.log").read_text(encoding="utf-8", errors="replace")
             errors = [line for line in log.splitlines() if "rror" in line]
             pytest.fail(f"The package {package} doesn't build\n" + "\n".join(errors[:20]), False)
-        script = f'source {workspace}/install/setup.bash && exec "$0" "$@"'
+        script = f'source {workspace}/devel/setup.bash && exec "$0" "$@"'
         return start("bash", "-c", script, *command, **options)
 
     return ros1_command

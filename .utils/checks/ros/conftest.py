@@ -14,6 +14,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 
+# Without these, output that goes to a program instead of a screen only shows when a node ends
+UNBUFFERED = {"PYTHONUNBUFFERED": "1", "RCUTILS_LOGGING_BUFFERED_STREAM": "0", "ROSCONSOLE_STDOUT_LINE_BUFFERED": "1"}
+
+
 class Command:
     """A command that runs in the background until the check ends."""
 
@@ -23,7 +27,7 @@ class Command:
         self.process = subprocess.Popen(
             [str(part) for part in command],
             cwd=cwd,
-            env={**os.environ, "PYTHONUNBUFFERED": "1", **(env or {})},
+            env={**os.environ, **UNBUFFERED, **(env or {})},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             start_new_session=True,
@@ -67,6 +71,7 @@ def start():
     yield start_command
     for command in reversed(running):
         command.stop()
+        print(f"--- output of `{command.name}`:\n{command.output[-6000:]}")  # pytest only shows it after a failure
 
 
 def wait_until(condition, what, timeout=60):
@@ -77,6 +82,20 @@ def wait_until(condition, what, timeout=60):
             pytest.fail(f"Waited {timeout} s for {what}", False)
         time.sleep(0.1)
     return result
+
+
+def run_until_it_works(*command, timeout=60):
+    """Repeats a `ros2` command that needs a node which may not have been discovered yet."""
+    arguments = [str(part) for part in command]
+    options = {"stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "encoding": "utf-8"}
+    results = []
+
+    def works():
+        results.append(subprocess.run(arguments, **options))
+        return results[-1].returncode == 0
+
+    wait_until(works, f"`{' '.join(arguments)}` to work", timeout)
+    return results[-1].stdout
 
 
 def run(*command, **options):
