@@ -2,9 +2,9 @@ import foxglove
 import struct
 
 from glob import glob
-from foxglove.schemas import (PackedElementField, 
-                              PackedElementFieldNumericType, 
-                              PointCloud, Pose, Vector3, Quaternion, Timestamp)
+from foxglove.messages import (PackedElementField,
+                               PackedElementFieldNumericType,
+                               PointCloud, Pose, Vector3, Quaternion, Timestamp)
 from pathlib import Path
 from pyarrow import feather
 from pandas import DataFrame
@@ -48,5 +48,6 @@ with foxglove.open_mcap(f"{LOG_ID}-lidar.mcap"):
             timestamp_ns = int(Path(fpath).stem.split(".")[0])
             foxglove.log(
                 "/LIDAR_TOP",
-                convert_msg(data, timestamp_ns)
+                convert_msg(data, timestamp_ns),
+                log_time=timestamp_ns # use the dataset time, not the time of conversion
             )

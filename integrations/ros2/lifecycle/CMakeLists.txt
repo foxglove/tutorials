@@ -21,29 +21,21 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
 
 set(dependencies
-std_msgs
-lifecycle_msgs
-sensor_msgs
-rclcpp_lifecycle
-rclcpp
-geometry_msgs
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
+  ${std_msgs_TARGETS}
+  ${lifecycle_msgs_TARGETS}
 )
 
 add_executable(lifecycle_node src/lifecycle_node.cpp)
-ament_target_dependencies(lifecycle_node ${dependencies})
+target_link_libraries(lifecycle_node PUBLIC ${dependencies})
 
 
 install(TARGETS
   lifecycle_node
   DESTINATION lib/${PROJECT_NAME})
-
-
-install(DIRECTORY launch
-  DESTINATION share/${PROJECT_NAME})
 
 
 if(BUILD_TESTING)

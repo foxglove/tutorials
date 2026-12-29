@@ -1,7 +1,7 @@
 # Visualizing SLAM using Foxglove
 Foxglove is a data visualization app that uses the universal [MCAP](https://mcap.dev/) data format to streamline multimodal robotics workflows. Simultaneous localization and mapping (SLAM) is an excellent example of multimodal data fusion that combines videos from calibrated cameras and acceleration data from an inertial measurement unit (IMU) to map out the environment and determine where the robot is located through time.
 
-In this tutorial, we will demonstrate how to convert the [EuRoC MAV](https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets) dataset into MCAP format and visualize it using Foxglove.
+In this tutorial, we will demonstrate how to convert the [EuRoC MAV](https://projects.asl.ethz.ch/datasets/euroc-mav/) dataset into MCAP format and visualize it using Foxglove.
 
 ![Drone Snapshot](media/slam_snapshot.png)
 
@@ -207,8 +207,8 @@ def read_imu(imu_data_path, imu_channel, imu_yaml_path):
 
     # Get the noise and bias parameters, see https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model for more details
  sample_sqr_dt = np.sqrt(1.0/float(imu_yaml["rate_hz"]))
- sigma_gd = imu_yaml["gyroscope_noise_density"]*sample_sqr_dt
- sigma_ad = imu_yaml["accelerometer_noise_density"]*sample_sqr_dt
+ sigma_gd = imu_yaml["gyroscope_noise_density"]/sample_sqr_dt
+ sigma_ad = imu_yaml["accelerometer_noise_density"]/sample_sqr_dt
 
     # Calculate the covariance matrices
  angular_velocity_cov = np.diag([sigma_gd**2, sigma_gd**2, sigma_gd**2]).astype(np.float64)

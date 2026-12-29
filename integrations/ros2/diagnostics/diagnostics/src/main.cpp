@@ -15,6 +15,10 @@ public:
     timer_count_(0), 
     last_msg_time_(now())
     {
+        // Name the topic status up front, so it's identifiable before the first message
+        topic_status_.name = "Int16 Topic Status";
+        topic_status_.hardware_id = "int16_topic_001";
+
         // Publisher for diagnostic array messages
         diagnostics_pub_ = create_publisher<diagnostic_msgs::msg::DiagnosticArray>("/diagnostics", 10);
 
@@ -67,8 +71,6 @@ private:
     
     // Function to update the Status for the topic 
     void update_topic_status(){
-        topic_status_.name = "Int16 Topic Status";
-        topic_status_.hardware_id = "int16_topic_001";
         topic_status_.values.clear();
         diagnostic_msgs::msg::KeyValue key_value;
         key_value.key = "Last value";
