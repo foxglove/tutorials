@@ -25,4 +25,4 @@ On Lyrical, `navigation_launch.py` no longer activates the Nav2 nodes that it st
 ros2 launch nav2_bringup bringup_launch.py slam:=True use_keepout_zones:=False use_speed_zones:=False params_file:=/path/to/nav2_params_jazzy.yaml use_sim_time:=true
 ```
 
-Nav2 on Lyrical also has no `/received_global_plan` topic, so the layout's 3D panel doesn't draw the planned path in green. Turn on `/plan` there instead.
+Nav2 on Lyrical also has no `/received_global_plan` topic, so the layout's 3D panel doesn't draw the planned path in green. Turn on `/plan` there instead, and set its type to "Line".
