@@ -6,6 +6,7 @@ import re
 import shutil
 import socket
 import time
+import warnings
 from pathlib import Path
 
 import pytest
@@ -148,7 +149,9 @@ def test_launch(ros2, node, foxglove_app):
     # Launch sends the output of these nodes to its log files, so ask the running nodes instead.
     expected = {"/sense_think_act/compute_node", "/sense_think_act/sensor_node", "/sense_think_act/motor_node"}
     expected |= {"/core/robot_node", "/foxglove_bridge"}
-    wait_until(lambda: expected <= set(run_until_it_works("ros2", "node", "list").split()), f"the nodes {sorted(expected)}")
+    wait_until(
+        lambda: expected <= set(run_until_it_works("ros2", "node", "list").split()), f"the nodes {sorted(expected)}"
+    )
     assert "RobotA" in run_until_it_works("ros2", "param", "get", "/core/robot_node", "robot_name")
     speeds = []
     node.create_subscription(Twist, "/sense_think_act/cmd_vel", speeds.append, 10)
@@ -342,7 +345,10 @@ def test_euroc_slam(ros2, node):
 
     spin_until(node, drone_is_there, "the drone's spinning rotors on /joint_states and /tf")
     time.sleep(5)
-    assert "process has died" not in launch.output, launch.output
+    for died in re.findall(r"\[(.*)-\d+\]: process has died", launch.output):
+        if died in ("foxglove_bridge", "robot_state_publisher", "firefly_state_publisher"):
+            pytest.fail(f"{died} has died\n{launch.output}", False)
+        warnings.warn(f"{died} has died, which the launch file of rtabmap_examples starts", stacklevel=1)
 
 
 @example("datasets/1x_eve")

@@ -333,7 +333,7 @@ def generate_launch_description():
         executable='static_transform_publisher',
         name='static_transform_publisher',
         output='screen',
-        arguments=['0', '0', '0', '0', '0', '0', 'base_link', 'firefly/base_link']
+        arguments=['--frame-id', 'base_link', '--child-frame-id', 'firefly/base_link']
  )
 
  firefly_state_publisher_node = Node(
