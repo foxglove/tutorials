@@ -15,7 +15,7 @@ fields = [
     PointField("rgba", 12, PointField.UINT32, 1),
 ]
 # Create a struct corresponding to the fields we defined above:
-# One float each for x,y,z and one byte each for color, packed in b,g,r,a order
+# One float each for x,y,z, then the color as b,g,r,a bytes: Foxglove and RViz read "rgba" as a little-endian 0xAARRGGBB
 point_struct = struct.Struct("<fffBBBB")
 
 def color(point: Point, t: float):
