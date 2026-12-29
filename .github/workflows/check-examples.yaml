@@ -164,6 +164,7 @@ jobs:
         run: |
           source /opt/ros/noetic/setup.bash
           python3 -m pytest -v --tb=short --durations=10 .utils/checks/ros/test_ros1.py
+          for i in 1 2 3 4 5 6 7 8; do python3 -m pytest -q -s --tb=short .utils/checks/ros/test_ros1.py -k gazebo 2>&1 | tee /tmp/g.txt | grep -E "starting again|passed|failed"; done
 
   rust:
     name: integrations/ros2/rust
