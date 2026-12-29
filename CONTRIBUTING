@@ -25,7 +25,7 @@ To contribute a tutorial, please follow these steps:
 
 ## Automated checks
 
-GitHub runs every example on each pull request, and once a week with the newest packages, so that we notice when a new release breaks one (`.github/workflows/check-examples.yaml`). The weekly run opens one issue that names the broken examples. While that issue is open, the run updates it, and comments on it when the list changes.
+GitHub runs every example on each pull request, and once a week with the newest packages, so that we notice when a new release breaks one (`.github/workflows/check-examples.yaml`). GitHub's Slack app posts the result of the weekly run in our Slack. The run itself names the broken examples.
 
 The checks are in `.utils/checks`. They use small made-up samples and work on a copy of the example:
 

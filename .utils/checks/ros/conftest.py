@@ -123,7 +123,7 @@ def pytest_runtest_makereport(item, call):
     report = (yield).get_result()
     marker = item.get_closest_marker("example")
     if report.failed and marker:
-        # GitHub shows this line on the pull request, and the weekly issue lists it.
+        # GitHub shows this line on the pull request.
         reason = re.sub("^Failed: ", "", call.excinfo.exconly()).splitlines()[0][:300]
         name = f"{marker.args[0]} on ROS {os.environ['ROS_DISTRO'].capitalize()}"
         with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as summary:
