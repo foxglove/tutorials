@@ -30,7 +30,11 @@ class DiagnosticsPublisher(Node):
         self.staleness_timer = self.create_timer(
             0.5, self.staleness_check_callback)
 
+        # Name the topic status up front, so it's identifiable before the
+        # first message
         self.topic_status = DiagnosticStatus()
+        self.topic_status.name = "Int16 Topic Status"
+        self.topic_status.hardware_id = "int16_topic_001"
         self.self_status = DiagnosticStatus()
 
     # Callback to get the value and time for the topic
@@ -64,8 +68,6 @@ class DiagnosticsPublisher(Node):
 
     # Function to update the Status for the topic
     def update_topic_status(self) -> None:
-        self.topic_status.name = "Int16 Topic Status"
-        self.topic_status.hardware_id = "int16_topic_001"
         self.topic_status.values.clear()
         key_value = KeyValue()
         key_value.key = "Last value"
