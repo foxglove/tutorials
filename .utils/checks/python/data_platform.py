@@ -102,7 +102,9 @@ if args.image:
     nbformat.write(notebook, path)
     path.chmod(0o666)
     command = ["docker", "run", "--rm", "-v", f"{example}:/home/jupyter/sample", "-w", "/home/jupyter", args.image]
-    command += "pipenv run jupyter nbconvert --to notebook --execute --inplace sample/FoxgloveDataPlatform.ipynb".split()
+    command += (
+        "pipenv run jupyter nbconvert --to notebook --execute --inplace sample/FoxgloveDataPlatform.ipynb".split()
+    )
     subprocess.run(command, check=True)
     notebook = nbformat.read(path, as_version=4)
 else:

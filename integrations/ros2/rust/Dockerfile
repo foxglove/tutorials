@@ -19,7 +19,8 @@ RUN pip install git+https://github.com/colcon/colcon-ros-cargo.git
 RUN mkdir -p rust_ws/src
 WORKDIR /rust_ws/src
 
-RUN git clone https://github.com/ros2-rust/ros2_rust.git src/ros2_rust
+# The node uses the rclrs 0.4 API, which later versions replaced
+RUN git clone --branch 0.4.1 https://github.com/ros2-rust/ros2_rust.git src/ros2_rust
 RUN vcs import src < src/ros2_rust/ros2_rust_humble.repos
 
 WORKDIR /rust_ws

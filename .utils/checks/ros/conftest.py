@@ -14,6 +14,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 
+# Without these, output that goes to a program instead of a screen only shows when a node ends
+UNBUFFERED = {"PYTHONUNBUFFERED": "1", "RCUTILS_LOGGING_BUFFERED_STREAM": "0", "ROSCONSOLE_STDOUT_LINE_BUFFERED": "1"}
+
+
 class Command:
     """A command that runs in the background until the check ends."""
 
@@ -23,7 +27,7 @@ class Command:
         self.process = subprocess.Popen(
             [str(part) for part in command],
             cwd=cwd,
-            env={**os.environ, "PYTHONUNBUFFERED": "1", **(env or {})},
+            env={**os.environ, **UNBUFFERED, **(env or {})},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             start_new_session=True,
