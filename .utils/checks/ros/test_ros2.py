@@ -1,5 +1,6 @@
 """Builds every ROS 2 example in one workspace and runs it."""
 
+import itertools
 import os
 import re
 import shutil
@@ -15,6 +16,7 @@ from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import PoseStamped, Twist
 from lifecycle_msgs.srv import ChangeState
 from rclpy.qos import DurabilityPolicy, QoSProfile
+from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Int16, String
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -328,9 +330,17 @@ def test_euroc_slam(ros2, node):
     buffer, joints = Buffer(), []
     TransformListener(buffer, node)
     node.create_subscription(JointState, "/joint_states", joints.append, 10)
-    now = rclpy.time.Time()
-    spin_until(node, lambda: joints, "spinning rotors on /joint_states")
-    spin_until(node, lambda: buffer.can_transform("base_link", "firefly_rotor_0", now), "the drone's frames on /tf")
+
+    # The nodes follow the clock of the recording, which `ros2 bag play --clock` publishes in the README
+    clock = node.create_publisher(Clock, "/clock", 10)
+    recorded_time = itertools.count(1_403_636_579_000_000_000, 50_000_000)
+
+    def drone_is_there():
+        now = rclpy.time.Time(nanoseconds=next(recorded_time))
+        clock.publish(Clock(clock=now.to_msg()))
+        return joints and buffer.can_transform("base_link", "firefly_rotor_0", rclpy.time.Time())
+
+    spin_until(node, drone_is_there, "the drone's spinning rotors on /joint_states and /tf")
     time.sleep(5)
     assert "process has died" not in launch.output, launch.output
 
