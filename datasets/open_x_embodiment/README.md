@@ -10,11 +10,7 @@ These are the tutorial files that show how you can visualize Open-X Embodiment d
 To execute the script, you will need to install the following Python dependencies:
 
 ```
-tensorflow
-gcsfs
-foxglove-sdk
-tensorflow_datasets
-numpy<2.6
+pip install tensorflow gcsfs foxglove-sdk tensorflow_datasets "numpy<2.6"
 ```
 
 The NumPy limit is there because TensorFlow 2.22.1 fails to import with NumPy 2.6.0. You can drop it once TensorFlow supports NumPy 2.6.
