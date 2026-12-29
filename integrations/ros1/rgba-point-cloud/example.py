@@ -15,7 +15,7 @@ fields = [
     PointField("rgba", 12, PointField.UINT32, 1),
 ]
 # Create a struct corresponding to the fields we defined above:
-# One float each for x,y,z and one byte each for r,g,b,a
+# One float each for x,y,z and one byte each for color, packed in b,g,r,a order
 point_struct = struct.Struct("<fffBBBB")
 
 def color(point: Point, t: float):
@@ -35,7 +35,7 @@ def make_point_cloud(stamp: Time):
     for i, point in enumerate(points):
         r, g, b, a = color(point, t)
         point_struct.pack_into(
-            buffer, i * point_struct.size, point.x, point.y, point.z, r, g, b, a
+            buffer, i * point_struct.size, point.x, point.y, point.z, b, g, r, a
         )
     return PointCloud2(
         header=Header(frame_id="pc2", stamp=stamp),
