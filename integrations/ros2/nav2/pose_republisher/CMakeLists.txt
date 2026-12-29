@@ -12,10 +12,10 @@ find_package(geometry_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 
 add_executable(pose_sim_republish src/pose_sim_republish.cpp)
-ament_target_dependencies(pose_sim_republish
-  rclcpp
-  geometry_msgs
-  builtin_interfaces
+target_link_libraries(pose_sim_republish PUBLIC
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  ${builtin_interfaces_TARGETS}
 )
 install(TARGETS 
   pose_sim_republish

@@ -23,7 +23,7 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 
 add_executable(robot_node src/robot_node.cpp)
-ament_target_dependencies(robot_node rclcpp)
+target_link_libraries(robot_node PUBLIC rclcpp::rclcpp)
 
 install(TARGETS
 robot_node
