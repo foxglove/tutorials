@@ -49,7 +49,7 @@ class Command:
             time.sleep(0.2)
 
     def stop(self):
-        for sig, seconds in ((signal.SIGINT, 10), (signal.SIGKILL, 10)):
+        for sig, seconds in ((signal.SIGINT, 30), (signal.SIGKILL, 10)):
             try:
                 os.killpg(self.process.pid, sig)
                 self.process.wait(seconds)
