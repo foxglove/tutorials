@@ -22,7 +22,7 @@ class Command:
     """A command that runs in the background until the check ends."""
 
     def __init__(self, command, cwd=None, env=None):
-        self.name = " ".join(str(part) for part in command)
+        self.name = " ".join(str(part) for part in command).split('"$@" ')[-1]  # without sourcing the workspace
         self.output = ""
         self.process = subprocess.Popen(
             [str(part) for part in command],
