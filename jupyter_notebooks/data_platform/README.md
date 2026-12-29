@@ -11,9 +11,9 @@ This is a juypter notebook sample showing how to load and analyze data using [Fo
 
 Launch the sample notebook directly in Colab or Binder.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/foxglove/jupyter-data-platform/blob/main/FoxgloveDataPlatform.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/foxglove/tutorials/blob/main/jupyter_notebooks/data_platform/FoxgloveDataPlatform.ipynb)
 
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/foxglove/jupyter-data-platform/HEAD?labpath=FoxgloveDataPlatform.ipynb)
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/foxglove/tutorials/HEAD?labpath=jupyter_notebooks%2Fdata_platform%2FFoxgloveDataPlatform.ipynb)
 
 ## Run in Docker
 
