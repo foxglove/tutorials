@@ -6,6 +6,7 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -173,23 +174,45 @@ def test_rosbridge(start):
     page.wait_for("status: closed")
 
 
+def arm_position():
+    state = wait_for_message("/joint_states", JointState)
+    joints = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
+    order = [state.name.index(f"{joint}_joint") for joint in joints]
+    return [state.position[i] for i in order]
+
+
+def is_close(position, other, tolerance):
+    return max(abs(a - b) for a, b in zip(position, other)) < tolerance
+
+
+def arm_holds_still():
+    before = arm_position()
+    time.sleep(2)
+    return is_close(before, arm_position(), 0.01)
+
+
 @example("integrations/ros1/gazebo")
 def test_gazebo(ros1, start):
     """Starts the simulation on a virtual display, reads both cameras and moves the arm."""
     start("Xvfb", ":99", "-screen", "0", "1280x1024x24")
     display = {"DISPLAY": ":99", "LIBGL_ALWAYS_SOFTWARE": "1"}
     package = "fg_gazebo_example"
-    launch = ros1("roslaunch", package, "simulation.launch", package=package, env=display)
-    launch.wait_for("You can start planning now", timeout=240)
-    wait_for_message("/static_camera/image_raw", Image, 120)
-    assert wait_for_message("/camera/depth/points", PointCloud2, 120).width == 640
+    last_pose = [1.458, -0.720, 0.531, -1.635, -1.559, -0.043]  # in move_viewpoints.py
 
-    # The last of the poses that the script moves through
-    target = [1.458, -0.720, 0.531, -1.635, -1.559, -0.043]
-    move = ros1("rosrun", package, "move_viewpoints.py", package=package)
-    wait_until(lambda: move.process.poll() is not None, "move_viewpoints.py to finish", 240)
-    assert "Traceback" not in move.output, move.output
-    state = wait_for_message("/joint_states", JointState)
-    joints = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
-    position = [state.position[state.name.index(f"{joint}_joint")] for joint in joints]
-    assert max(abs(a - b) for a, b in zip(position, target)) < 0.05, f"The arm stopped at {position}"
+    # Sometimes the arm falls over while the simulation starts, and MoveIt can't plan from the ground. Start again then.
+    for _ in range(3):
+        launch = ros1("roslaunch", package, "simulation.launch", package=package, env=display)
+        launch.wait_for("You can start planning now", timeout=240)
+        wait_for_message("/static_camera/image_raw", Image, 120)
+        assert wait_for_message("/camera/depth/points", PointCloud2, 120).width == 640
+        wait_until(arm_holds_still, "the arm to hold still", 120)
+
+        move = ros1("rosrun", package, "move_viewpoints.py", package=package)
+        wait_until(lambda: move.process.poll() is not None, "move_viewpoints.py to finish", 240)
+        assert "Traceback" not in move.output, move.output
+        position = arm_position()
+        if is_close(position, last_pose, 0.05):
+            return
+        print(f"The arm stopped at {position}, starting again\n{move.output}")
+        launch.stop()
+    pytest.fail(f"The arm doesn't reach the last pose of move_viewpoints.py, it stopped at {position}", False)
