@@ -3,13 +3,13 @@
     "3D!orbbec3d": {
       "cameraState": {
         "perspective": true,
-        "distance": 0.7299725608459023,
-        "phi": 84.33560703734376,
-        "thetaOffset": 73.76223771415314,
+        "distance": 1.2833552081944724,
+        "phi": 82.74742889344247,
+        "thetaOffset": 92.77835539429867,
         "targetOffset": [
-          0.4389307342466235,
-          -0.018194620750817025,
-          0.07080767703362803
+          0.5456138937049684,
+          -0.03510510610341663,
+          -0.06937710498181147
         ],
         "target": [
           0,
@@ -34,7 +34,7 @@
           "editable": false,
           "showLabel": true,
           "enablePreloading": true,
-          "visible": true
+          "visible": false
         },
         "enableStats": false,
         "meshUpAxis": "z_up"
@@ -56,25 +56,64 @@
           "maxValue": 255
         },
         "/camera/color/image": {
-          "visible": false
+          "visible": false,
+          "frameLocked": true,
+          "cameraInfoTopic": "/camera/color/calibration",
+          "distance": 1,
+          "planarProjectionFactor": 0,
+          "renderMode": "default",
+          "color": "#ffffff",
+          "rectifyImage": true,
+          "pointSize": 1.5,
+          "syncModeEnabled": false
         },
         "/camera/color/calibration": {
           "visible": false
         },
         "/camera/depth/image": {
-          "visible": false
+          "visible": false,
+          "frameLocked": true,
+          "cameraInfoTopic": "/camera/depth/calibration",
+          "distance": 1,
+          "planarProjectionFactor": 0,
+          "renderMode": "pointCloud",
+          "projectionFrameId": "camera_link",
+          "color": "#ffffff",
+          "rectifyImage": true,
+          "pointSize": 1.5,
+          "syncModeEnabled": false
         },
         "/camera/depth/calibration": {
           "visible": false
         },
         "/camera/ir_left/image": {
-          "visible": false
+          "visible": false,
+          "frameLocked": true,
+          "cameraInfoTopic": "/camera/ir_left/calibration",
+          "distance": 1,
+          "planarProjectionFactor": 0,
+          "renderMode": "default",
+          "projectionFrameId": "camera_link",
+          "color": "#ffffff",
+          "rectifyImage": true,
+          "pointSize": 1.5,
+          "syncModeEnabled": false
         },
         "/camera/ir_left/calibration": {
           "visible": false
         },
         "/camera/ir_right/image": {
-          "visible": false
+          "visible": false,
+          "frameLocked": true,
+          "cameraInfoTopic": "/camera/ir_right/calibration",
+          "distance": 1,
+          "planarProjectionFactor": 0,
+          "renderMode": "default",
+          "projectionFrameId": "camera_link",
+          "color": "#ffffff",
+          "rectifyImage": true,
+          "pointSize": 1.5,
+          "syncModeEnabled": false
         },
         "/camera/ir_right/calibration": {
           "visible": false
