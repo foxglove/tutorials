@@ -6,13 +6,13 @@ def generate_launch_description():
   arm_frame_publisher = Node(
     package="tf2_ros",
     executable="static_transform_publisher",
-    arguments=["1", "1", "0", "0", "0", "0", "base_link", "arm_base_link"]
+    arguments=["--x", "1", "--y", "1", "--frame-id", "base_link", "--child-frame-id", "arm_base_link"]
   )
   
   sensor_frame_publisher = Node(
     package="tf2_ros",
     executable="static_transform_publisher",
-    arguments=["1", "-1", "0", "0", "0", "0", "base_link", "sensor_link"]
+    arguments=["--x", "1", "--y", "-1", "--frame-id", "base_link", "--child-frame-id", "sensor_link"]
   )
   
   tf_broadcaster = Node(
