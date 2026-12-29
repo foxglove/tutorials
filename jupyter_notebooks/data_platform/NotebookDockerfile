@@ -12,4 +12,4 @@ COPY *.ipynb .
 
 EXPOSE 8888
 
-CMD ["pipenv", "run", "jupyter-lab", "--no-browser", "--ip=0.0.0.0", "--ServerApp.token=''", "--ServerApp.password=''"]
+CMD ["pipenv", "run", "jupyter-lab", "--no-browser", "--ip=0.0.0.0"]

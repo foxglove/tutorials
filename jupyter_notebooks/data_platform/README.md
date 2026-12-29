@@ -22,10 +22,10 @@ Alternatively you can launch the notebook locally via docker:
 
 ```
 docker build . -f NotebookDockerfile -t jupyter-data-platform
-docker run -it --rm -p 8888:8888 jupyter-data-platform
+docker run -it --rm -p 127.0.0.1:8888:8888 jupyter-data-platform
 ```
 
-And then connect to the notebook via http://localhost:8888/lab/tree/FoxgloveDataPlatform.ipynb
+Then open the `http://127.0.0.1:8888/lab?token=...` link that Jupyter prints, and open `FoxgloveDataPlatform.ipynb` from the file list.
 
 ## Run locally with pipenv
 
