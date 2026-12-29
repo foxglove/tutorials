@@ -1,13 +1,12 @@
 import foxglove
 import time
 import logging
-import numpy as np
 import math
 #import datetime
 
-from lerobot.common.robots.so100_follower import SO100FollowerConfig, SO100Follower
+from lerobot.robots.so_follower import SO100Follower, SO100FollowerConfig
 
-from foxglove.schemas import (
+from foxglove.messages import (
     RawImage,
     FrameTransforms,
     FrameTransform,
@@ -16,14 +15,11 @@ from foxglove.schemas import (
 )
 from foxglove.channels import RawImageChannel
 
-from lerobot.common.cameras.opencv.configuration_opencv import OpenCVCameraConfig
-from lerobot.common.cameras.opencv.camera_opencv import OpenCVCamera
-from lerobot.common.cameras.configs import ColorMode, Cv2Rotation
+from lerobot.cameras import ColorMode, Cv2Rotation
+from lerobot.cameras.opencv import OpenCVCamera, OpenCVCameraConfig
 
-from urdfpy import URDF
-# Hack to ensure np.float works with ancient urdfpy version
-if not hasattr(np, 'float'):
-    np.float = float
+from scipy.spatial.transform import Rotation as R
+from yourdfpy import URDF
 
 WORLD_FRAME_ID = "world"
 BASE_FRAME_ID = "base"
@@ -32,38 +28,6 @@ URDF_FILE = "SO100/so100.urdf"
 ROBOT_NAME = "foxglove_so100"
 WRIST_CAM_ID = 0
 ENV_CAM_ID = 4
-
-def rot_matrix_to_quat(R):
-    """
-    Convert a 3x3 rotation matrix to quaternion [x, y, z, w].
-    """
-    trace = R[0, 0] + R[1, 1] + R[2, 2]
-    if trace > 0:
-        s = 0.5 / np.sqrt(trace + 1.0)
-        w = 0.25 / s
-        x = (R[2, 1] - R[1, 2]) * s
-        y = (R[0, 2] - R[2, 0]) * s
-        z = (R[1, 0] - R[0, 1]) * s
-    else:
-        if (R[0, 0] > R[1, 1]) and (R[0, 0] > R[2, 2]):
-            s = 2.0 * np.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2])
-            w = (R[2, 1] - R[1, 2]) / s
-            x = 0.25 * s
-            y = (R[0, 1] + R[1, 0]) / s
-            z = (R[0, 2] + R[2, 0]) / s
-        elif R[1, 1] > R[2, 2]:
-            s = 2.0 * np.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2])
-            w = (R[0, 2] - R[2, 0]) / s
-            x = (R[0, 1] + R[1, 0]) / s
-            y = 0.25 * s
-            z = (R[1, 2] + R[2, 1]) / s
-        else:
-            s = 2.0 * np.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1])
-            w = (R[1, 0] - R[0, 1]) / s
-            x = (R[0, 2] + R[2, 0]) / s
-            y = (R[1, 2] + R[2, 1]) / s
-            z = 0.25 * s
-    return np.array([x, y, z, w], dtype=np.float64)
 
 def main():
     foxglove.set_log_level(logging.INFO)
@@ -118,7 +82,7 @@ def main():
 
     # Define initial joint positions (all zeros for now)
     joint_positions = {}
-    for joint in robot.joints:
+    for joint in robot.robot.joints:
         joint_positions[joint.name] = 0.0
 
     print(f"Available joints: {list(joint_positions.keys())}")
@@ -164,7 +128,7 @@ def main():
             print(f"Joint positions: {joint_positions}")
 
             # Compute forward kinematics with updated joint positions
-            fk_poses = robot.link_fk(cfg=joint_positions)
+            robot.update_cfg(joint_positions)
 
             transforms = []
             # World -> Base
@@ -177,15 +141,13 @@ def main():
                 )
             )
             # Per-joint transforms
-            for joint in robot.joints:
+            for joint in robot.robot.joints:
                 parent_link = joint.parent
                 child_link = joint.child
-                T_parent = fk_poses[robot.link_map[parent_link]]
-                T_child = fk_poses[robot.link_map[child_link]]
                 # Local transform from parent->child
-                T_local = np.linalg.inv(T_parent) @ T_child
+                T_local = robot.get_transform(frame_to=child_link, frame_from=parent_link)
                 trans = T_local[:3, 3]
-                quat = rot_matrix_to_quat(T_local[:3, :3])
+                quat = R.from_matrix(T_local[:3, :3]).as_quat()  # [x, y, z, w]
                 transforms.append(
                     FrameTransform(
                         parent_frame_id=parent_link,
