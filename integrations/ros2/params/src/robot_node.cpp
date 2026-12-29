@@ -23,7 +23,7 @@ public:
         declare_parameter("waypoints", rclcpp::PARAMETER_STRING_ARRAY);
 
         // Read parameters
-        get_parameter("robot_name", robot_name_);
+        get_parameterr("robot_name", robot_name_);
         get_parameter("max_speed", max_speed_);
         get_parameter("waypoints", waypoints_);
 
