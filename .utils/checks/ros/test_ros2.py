@@ -285,27 +285,30 @@ def test_pose_republisher(ros2, node):
     assert goal.header.stamp != TimeMessage(), "The republished pose has no time"
 
 
+NAV2_PARAMS = "nav2_params.yaml" if os.environ["ROS_DISTRO"] == "humble" else "nav2_params_jazzy.yaml"
+NAV2_SERVERS = [
+    ("nav2_amcl", "amcl"),
+    ("nav2_behaviors", "behavior_server"),
+    ("nav2_bt_navigator", "bt_navigator"),
+    ("nav2_controller", "controller_server"),
+    ("nav2_planner", "planner_server"),
+    ("nav2_smoother", "smoother_server"),
+    ("nav2_velocity_smoother", "velocity_smoother"),
+    ("nav2_waypoint_follower", "waypoint_follower"),
+]
+if NAV2_PARAMS == "nav2_params_jazzy.yaml":
+    NAV2_SERVERS += [("nav2_collision_monitor", "collision_monitor"), ("opennav_docking", "docking_server")]
+
+
 @example("integrations/ros2/nav2")
-@pytest.mark.skipif(os.environ["ROS_DISTRO"] != "humble", reason="nav2_params.yaml is for ROS 2 Humble")
-@pytest.mark.parametrize(
-    "package, server",
-    [
-        ("nav2_amcl", "amcl"),
-        ("nav2_behaviors", "behavior_server"),
-        ("nav2_bt_navigator", "bt_navigator"),
-        ("nav2_controller", "controller_server"),
-        ("nav2_planner", "planner_server"),
-        ("nav2_smoother", "smoother_server"),
-        ("nav2_velocity_smoother", "velocity_smoother"),
-        ("nav2_waypoint_follower", "waypoint_follower"),
-    ],
-)
+@pytest.mark.parametrize("package, server", NAV2_SERVERS)
 def test_nav2_params(start, node, package, server):
     """Nav2 loads its plugins from the example's settings when a server is configured."""
-    command = start("ros2", "run", package, server, "--ros-args", "--params-file", ROS2 / "nav2/nav2_params.yaml")
+    executable = "opennav_docking" if server == "docking_server" else server
+    command = start("ros2", "run", package, executable, "--ros-args", "--params-file", ROS2 / "nav2" / NAV2_PARAMS)
     if not change_state(node, server, CONFIGURE):
         time.sleep(1)
-        pytest.fail(f"{server} doesn't accept nav2_params.yaml\n{command.output[-6000:]}", False)
+        pytest.fail(f"{server} doesn't accept {NAV2_PARAMS}\n{command.output[-6000:]}", False)
 
 
 @example("integrations/ros2/rosbridge")
